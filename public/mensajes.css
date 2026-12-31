@@ -1,0 +1,37 @@
+#muralCard {
+  display:grid;
+  gap:10px;
+  padding:15px;
+  min-width:0;
+  background:linear-gradient(130deg,#372449,#24203c);
+  border:1px solid #68507e;
+  border-radius:15px;
+  overflow-wrap:anywhere;
+}
+#muralCard small {color:#ffabd1}
+#muralCard h3 {font:750 21px/1.2 Bahnschrift,"Segoe UI",sans-serif;margin:4px 0 0}
+#muralCard p {font-size:14px}
+#muralCard .post-note,#muralCard #postHint {font-size:13px;color:#c8c3df}
+#muralCard button {min-height:43px;padding:9px 11px}
+#postToggle {color:#88fae7;background:#211e36;border-color:#59787d}
+#postForm,#postPublished {display:grid;gap:12px;min-width:0}
+#postForm>* {min-width:0}
+#postCount {float:right;color:#c6b7e0;font-variant-numeric:tabular-nums}
+#postBody {
+  resize:vertical;
+  margin-top:-6px;
+  border:1px solid #695883;
+  border-radius:11px;
+  background:#151329;
+  color:#fff8e9;
+  font:16px/1.35 "Segoe UI",system-ui,sans-serif;
+  width:100%;
+  padding:11px;
+}
+#postConsent {display:flex;align-items:flex-start;line-height:1.4;gap:10px;color:#fff5df}
+#postAllowIG {margin:1px 0 0;flex:0 0 21px;height:21px}
+#postPreview {color:#fff6dd;background:#17132b;padding:11px;border-radius:10px}
+#postError {color:#ffb9cd}
+#muralCard .post-actions {display:flex;flex-wrap:wrap;gap:9px}
+#muralCard .post-actions button {flex:1 0 auto}
+#postWithdraw {background:#201c32;color:#ffc2d9}

@@ -22,6 +22,7 @@
             "kind": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0" },
             "pet": { ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 5 && newData.val() % 1 === 0" },
             "outfit": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0" },
+            "lookCode": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 === 0" },
             "hat": { ".validate": "newData.isBoolean()" },
             "sent": { ".validate": "newData.isNumber() && newData.val() === now" },
             "$other": { ".validate": false }
@@ -60,6 +61,36 @@
                 ".validate": "newData.val() === true"
               }
             }
+          }
+        },
+        "posts": {
+          ".read": "auth != null && root.child('rooms').child($code).child('meta/owner').val() === auth.uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+            ".write": "auth != null && ((!newData.exists() && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('meta/owner').val())) || (auth.uid === $uid && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('activity').child($uid).child('left').val() === false && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now && (!root.child('rooms').child($code).child('postTimes').child($uid).exists() || root.child('rooms').child($code).child('postTimes').child($uid).val() + 10000 <= now)))",
+            ".validate": "newData.hasChildren(['body','ig','stall','allowIG','sent']) && newData.child('sent').val() === now && newData.parent().parent().child('postTimes').child($uid).val() === now && newData.child('allowIG').val() === (newData.child('ig').val() !== '') && (newData.child('stall').val() === '' || (newData.child('stall').isString() && newData.child('stall').val().matches(/^[A-Z2-9]{6}$/) && root.child('rooms').child($code).child('stalls').child(newData.child('stall').val()).exists() && root.child('rooms').child($code).child('activity').child($uid).child('items').child(newData.child('stall').val()).val() === true))",
+            "body": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120 && !newData.val().contains('@') && newData.val().matches(/^.+$/) && !newData.val().matches(/^ *$/)" },
+            "ig": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9._]{0,30}$/)" },
+            "stall": { ".validate": "newData.isString()" },
+            "allowIG": { ".validate": "newData.isBoolean()" },
+            "sent": { ".validate": "newData.isNumber() && newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "postTimes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || data.val() + 10000 <= now) && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+            ".validate": "newData.isNumber() && newData.val() === now && newData.parent().parent().child('posts').child($uid).child('sent').val() === now"
+          }
+        },
+        "decisions": {
+          "$uid": {
+            ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('meta/owner').val()) && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+            ".write": "auth != null && auth.uid === root.child('rooms').child($code).child('meta/owner').val() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now && root.child('rooms').child($code).child('joins').child($uid).exists()",
+            ".validate": "newData.hasChildren(['approved','sent']) && newData.child('sent').val() === root.child('rooms').child($code).child('posts').child($uid).child('sent').val()",
+            "approved": { ".validate": "newData.val() === true" },
+            "sent": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
           }
         },
         "scores": {

@@ -24,13 +24,14 @@
  const points=p=>(p.items?.length||0)*10+(p.best||0);
  ranked.sort((a,b)=>points(b)-points(a)||b.last-a.last);
  const top=ranked.slice(0,3);const label=top.length?'🏆  '+top.map((p,i)=>(i+1)+'º '+p.name+' · '+points(p)).join('     '):'';
- text('leaders',label);$('leaders').title='Mejor partida + 10 puntos por puesto distinto';
+ text('leaders',label);$('leaders').title='Mejor puntaje + 10 puntos por cada puesto distinto';
  if(top[0]&&!crowd.some(a=>a.p===top[0])&&crowd.length)crowd[0]=spawn(top[0],0)
  }
+ window.refreshRoster=refresh;
  const publish=()=>{if(room&&window.fairStalls)WTlive.publishStalls(fairStalls()).catch(()=>notify('No se pudieron compartir los puestos'))};
  window.addEventListener('roomready',()=>{publish();WTlive.watchActivities((id,s)=>{activity.set(id,s);read(id)})});
  window.addEventListener('stallschange',publish);
- $('closeFair').onclick=async()=>{if(room&&confirm('¿Cerrar esta sala y eliminar de Firebase sus pases, puestos y resultados temporales? Se abrirá otra sala. Los récords locales se conservan.')){try{await WTlive.closeRoom();location.reload()}catch{alert('No se pudo cerrar la sala. Revisá la conexión.')}}};
+ $('closeFair').onclick=async()=>{if(room&&confirm('¿Cerrar esta sala y eliminar de Firebase sus pases, puestos y resultados temporales? Se abrirá otra sala. Los récords locales se conservan.')){try{await WTlive.closeRoom();location.reload()}catch{alert('No se pudo cerrar la sala. Revisa tu conexión.')}}};
  window.addEventListener('turnidle',()=>{
    if(!active)return;
    const lost=active;lost.away=true;

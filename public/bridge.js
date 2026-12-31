@@ -7,11 +7,11 @@
  */
 (() => {
   'use strict';
-  if (location.protocol === 'file:') return;
+  if (location.protocol === 'file:' || trial.local) return;
   const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/';
   const TTL = 12 * 60 * 60 * 1000;
   const expired = () => new Error('Sala inexistente o vencida');
-  const registry = 'awt:preview:rooms';
+  const registry = trial.qr ? 'awt:ensayo:rooms' : 'awt:preview:rooms';
   let connection, station, passport, current;
   const checked = code => {
     if (!/^[A-Z2-9]{6}$/.test(code || '')) throw expired();
@@ -26,9 +26,9 @@
       if (!r.ok) throw Error('Falta la configuración web de Firebase');
       return r.json();
     });
-    if (!config.apiKey || !config.databaseURL) throw Error('Configurá una app web y Realtime Database en Firebase');
+    if (!config.apiKey || !config.databaseURL) throw Error('Configura una aplicación web y Realtime Database en Firebase');
     const [appSDK,authSDK,R] = await Promise.all(['app','auth','database'].map(part => import(SDK+'firebase-'+part+'.js')));
-    const app = appSDK.initializeApp(config,'welcome-trip');
+    const app = appSDK.initializeApp(config,trial.qr?'welcome-trip-ensayo':'welcome-trip');
     const auth = authSDK.getAuth(app);
     await auth.authStateReady();
     const user = auth.currentUser || (await authSDK.signInAnonymously(auth)).user;
@@ -77,10 +77,10 @@
     retain(client,code,state.until);
     const receive=snapshot=>{
       const id=snapshot.key;
-      const {name,kind,outfit,pet,hat,sent}=snapshot.val();
+      const {name,kind,outfit,pet,hat,lookCode=0,sent}=snapshot.val();
       if (state.seen.get(id)===sent) return;
       state.seen.set(id,sent);
-      state.pending.set(id,{id,name,kind,outfit,pet,hat});
+      state.pending.set(id,{id,name,kind,outfit,pet,hat,lookCode});
     };
     const fail=()=>{state.error=expired()};
     const queue=at('rooms/'+code+'/joins');
@@ -106,12 +106,14 @@
     const {at,R,user}=client;
     if (operation==='room') return createRoom(client);
     const code=checked(body?.code||new URLSearchParams(query).get('code'));
+    if (trial.qr && trial.code && code!==trial.code) throw expired();
     if (operation==='join') {
-      const {name,kind,outfit,pet,hat}=body.player;
+      const {name,kind,outfit,pet,hat,lookCode=0}=body.player;
+      if (!Number.isInteger(lookCode) || lookCode<0 || lookCode>99999) throw Error('Apariencia no válida');
       try {
         if (client.paused) window.WTlive.online();
         await R.update(at('rooms/'+code),{
-          ['joins/'+user]:{name,kind,outfit,pet,hat,sent:R.serverTimestamp()},
+          ['joins/'+user]:{name,kind,outfit,pet,hat,...(lookCode?{lookCode}:{}),sent:R.serverTimestamp()},
           ['activity/'+user+'/last']:R.serverTimestamp(),
           ['activity/'+user+'/left']:false
         });
@@ -144,7 +146,7 @@
     throw Error('Acción no disponible');
   }
   function session() {
-    if (!current) throw Error('Abrí la sala o enviá tu pase antes de continuar');
+    if (!current) throw Error('Abre la sala o envía tu pase antes de continuar');
     return current;
   }
   function owner() {
@@ -155,12 +157,14 @@
     const value=snap.val()||{};
     return {last:value.last||0,items:Object.keys(value.items||{}),left:value.left===true};
   }
-  function observe(location,callback,children=false) {
+  function observe(location,callback,children=false,removed) {
     const {R,at}=session();
     const events=children?[R.onChildAdded,R.onChildChanged]:[R.onValue];
-    const cancel=events.map(listen=>listen(at(location),callback,error=>{
-      console.warn('Escucha de sala interrumpida',error.code);
-    }));
+    const fail=error=>{
+      console.warn('Se interrumpió la conexión con la sala',error.code);
+    };
+    const cancel=events.map(listen=>listen(at(location),callback,fail));
+    if (removed) cancel.push(R.onChildRemoved(at(location),removed,fail));
     const stop=()=>{clearTimeout(timer);cancel.splice(0).forEach(unsub=>unsub())};
     const timer=setTimeout(stop,TTL);
     return stop;
@@ -173,7 +177,67 @@
     await R.update(at('rooms/'+checked(code)+'/activity/'+user),patch);
     return true;
   }
+  function postRoom(code) {
+    if (trial.qr && trial.code && code!==trial.code) throw expired();
+    return 'rooms/'+checked(code);
+  }
+  function moderationRoom(id,sent) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id) || !Number.isSafeInteger(sent) || sent<1)
+      throw Error('Mensaje no válido');
+    return 'rooms/'+owner();
+  }
   window.WTlive={
+    connected:()=>current?.online===true && !current.paused,
+    async sendPost(code,{body,ig='',stall='',allowIG=false}) {
+      const {R,at,user}=session();
+      if (typeof body!=='string' || !body.trim() || body.length>120 || /[@\u0000-\u001F\u007F]/.test(body))
+        throw Error('Escribe un mensaje de hasta 120 caracteres, sin arrobas ni saltos de línea.');
+      if (typeof ig!=='string' || !/^[A-Za-z0-9._]{0,30}$/.test(ig) || allowIG!==(ig!==''))
+        throw Error('Revisa el nombre de Instagram y la autorización para mostrarlo.');
+      if (typeof stall!=='string' || (stall && !/^[A-Z2-9]{6}$/.test(stall)))
+        throw Error('Selecciona un puesto de la feria.');
+      if (current.online!==true) throw Error('Espera a que vuelva la conexión para enviar el mensaje.');
+      // El límite por pase sobrevive al retiro de un mensaje y no contiene texto ni Instagram.
+      await R.update(at(postRoom(code)),{
+        ['posts/'+user]:{body:body.trim(),ig,stall,allowIG,sent:R.serverTimestamp()},
+        ['postTimes/'+user]:R.serverTimestamp()
+      });
+      return true;
+    },
+    watchPosts(callback) {
+      return observe('rooms/'+owner()+'/posts',snap=>callback(snap.key,snap.val()),true,
+        snap=>callback(snap.key,null));
+    },
+    watchMyPost(code,callback) {
+      return observe(postRoom(code)+'/posts/'+session().user,snap=>callback(snap.val()));
+    },
+    watchDecision(code,callback) {
+      return observe(postRoom(code)+'/decisions/'+session().user,snap=>callback(snap.val()));
+    },
+    async withdrawPost(code) {
+      const {R,at,user}=session();
+      if (current.paused) window.WTlive.online();
+      await R.remove(at(postRoom(code)+'/posts/'+user));
+      return true;
+    },
+    async approvePost(id,sent) {
+      const {R,at}=session();
+      const base=moderationRoom(id,sent);
+      // El servidor valida que siga siendo exactamente la versión revisada.
+      await R.set(at(base+'/decisions/'+id),{sent,approved:true});
+      return true;
+    },
+    async clearPost(id,sent) {
+      const {R,at}=session();
+      const ref=at(moderationRoom(id,sent)+'/posts/'+id);
+      // Una versión que llegó durante la revisión nunca se elimina por accidente.
+      const result=await R.runTransaction(ref,post=>{
+        if (post?.sent!==sent) return;
+        return null;
+      },{applyLocally:false});
+      if(!result.committed) throw Error('El mensaje ya cambió o fue retirado.');
+      return true;
+    },
     async publishStalls(stalls) {
       const {R,at}=session();
       if (!Array.isArray(stalls)||stalls.length>24) throw Error('Máximo 24 puestos');
@@ -182,7 +246,7 @@
         const {id,name,description='',offer='',item=''}=s;
         if (!/^[A-Z2-9]{6}$/.test(id)||entries[id]||!name||
           [name,description,offer,item].some((v,i)=>typeof v!=='string'||v.length>[36,120,50,50][i]))
-          throw Error('Revisá los datos, códigos y longitudes de los puestos');
+          throw Error('Revisa los datos, los códigos y la extensión de los textos de cada puesto');
         entries[id]={id,name,description,offer,item,position};
       });
       await R.set(at('rooms/'+owner()+'/stalls'),stalls.length?entries:null);

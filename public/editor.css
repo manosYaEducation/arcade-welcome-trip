@@ -1,0 +1,72 @@
+/* Personalizador de la estación y del pasaporte. */
+#creator.editor{gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#creator .preview{
+ position:relative;isolation:isolate;overflow:hidden;gap:3px;
+ padding:0 12px;border:1px solid #594a80;
+ background:radial-gradient(ellipse at 50% 80%,#714481 0,#382859 50%,#201c40 92%);
+}
+#creator .preview::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:
+  radial-gradient(circle,#ffe8a7 1px,transparent 1.6px) 7px 11px/59px 47px,
+  radial-gradient(circle,#baaff99c 1px,transparent 1.4px) 13px 9px/31px 33px;
+ mask-image:linear-gradient(110deg,#000,transparent 46%,#000);
+}
+#creator .preview::after{
+ content:"";position:absolute;bottom:0;height:19%;width:100%;left:0;z-index:-1;
+ background:repeating-linear-gradient(to right,transparent 0 26px,#c69eff30 26px 27px),
+  repeating-linear-gradient(transparent 0 7px,#c69eff30 7px 8px),#391e54;
+ border-top:2px solid #966eb7;transform:perspective(55px) rotateX(27deg) scaleX(1.32)
+}
+#creator #model{width:min(61%,180px,23svh);height:auto}
+#creator .preview button{
+ min-width:44px;min-height:44px;padding:0;background:#18122ebd;
+ color:#8ff9e9;font:700 28px/1 system-ui;border-color:#766294;
+}
+#creator .ed-name{gap:4px}
+#creator .ed-name b{font-size:17px}
+#creator #ed-count{color:#c6b6e2;font:12px Consolas,monospace;white-space:nowrap}
+#creator #dice{font-size:14px;min-height:40px;padding:6px 12px;color:#ffe284;white-space:nowrap}
+#creator :is(.ed-tabs,.ed-parts){
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+}
+#creator .ed-tabs button{
+ font-size:14px;padding:6px 1px;color:#dfd6f5;min-height:42px;
+ background:#302643;border-color:transparent
+}
+#creator .ed-tabs button[aria-pressed=true]{
+ background:#74efdc;color:#16172c;border-color:#a6fff0;box-shadow:0 2px #2f958d;
+}
+#creator .ed-parts button{
+ position:relative;display:grid;justify-items:center;align-content:center;
+ padding:2px 0 6px;border:2px solid #463760;background:#17132a;
+ font-size:clamp(10px,2.9vw,12px);font-weight:600;line-height:1.25;
+ min-height:59px;letter-spacing:-.015em;
+}
+#creator .ed-parts canvas{width:min(100%,62px);height:auto}
+#creator .ed-parts button[aria-pressed=true]{
+ border-color:#ffda5c;background:#47304f;color:#ffdf7c
+}
+#creator .ed-parts button[aria-pressed=true]::after{
+ content:"✓";position:absolute;top:-5px;right:-3px;
+ display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
+ color:#281535;background:#ffdc62;font-size:12px;font-weight:900;
+}
+#creator .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}
+#creator label{min-width:0}
+#creator :is(select,input){min-height:44px;padding:7px 8px;font-size:16px;text-overflow:ellipsis}
+#creator :is(button,select){touch-action:manipulation}
+#custom[open]{overflow-y:auto;grid-template-columns:minmax(0,1fr)}
+@media(max-width:380px){
+ #creator :is(.ed-tabs,.ed-parts){gap:3px}
+ #creator .ed-tabs button{font-size:13px}
+ #creator .ed-parts button{letter-spacing:-.035em}
+ #creator .ed-name b{font-size:15px}
+ #creator .preview{padding:0 7px}
+ #creator .two{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+}
+@media(max-height:720px){
+ #creator.editor{gap:7px}
+ #creator #model{width:min(55%,max(102px,19svh))}
+ #custom[open]{gap:10px;padding:14px}
+}

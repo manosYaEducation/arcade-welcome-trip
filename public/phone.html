@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi pase · Welcome Trip</title><link rel="stylesheet" href="style.css"></head>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi pase · Welcome Trip</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="mensajes.css"></head>
 <body><main class="pass">
 <small>★ WELCOME TRIP / ALPHA ARCADE</small><h2>Mi pasaporte</h2>
-<p class="fine">Elegí un apodo para la pantalla. Podés enviar el personaje tal como está o personalizarlo.</p>
+<p class="fine">Elige un apodo para la pantalla. Puedes enviar tu personaje tal como está o personalizarlo.</p>
 <div id="creator"></div>
-<div class="two"><label>Código de la plaza<input id="code" maxlength="6" placeholder="6 letras o números" autocapitalize="characters"></label><button id="scan">Leer QR</button></div>
+<div class="two"><label>Código de la plaza<input id="code" maxlength="6" placeholder="6 letras o números" autocapitalize="characters"></label><button id="scan">Escanear QR</button></div>
 <video id="reader" playsinline muted hidden></video>
 <button id="send" class="primary">Enviar a la pantalla</button><p role="status" id="message"></p>
-<section id="collectBox" hidden><div class="line"><small>SELLOS DE LA FERIA</small><button id="leave">Salir de la plaza</button></div><div id="album"></div><div class="two"><input id="shopCode" placeholder="Código de puesto" aria-label="Código de puesto" maxlength="6" autocapitalize="characters"><button id="collect">Coleccionar</button></div><p class="fine" id="offer"></p><div id="shops"></div></section><div class="line"><small>CAZALUCES</small><strong id="mark">Sin partidas</strong></div>
-<p class="fine" id="tip">Tu apariencia y tu récord se guardan en este navegador. La sala dura hasta 12 horas. No uses datos reales en el alias.</p>
+<section id="collectBox" hidden><div class="line"><small>SELLOS DE LA FERIA</small><button id="leave">Salir de la plaza</button></div><div id="album"></div><div class="two"><input id="shopCode" placeholder="Código del puesto" aria-label="Código del puesto" maxlength="6" autocapitalize="characters"><button id="collect">Coleccionar</button></div><p class="fine" id="offer"></p><div id="shops"></div></section><div class="line"><small>CAZALUCES</small><strong id="mark">Sin partidas</strong></div>
+<p class="fine" id="tip">Tu apariencia y tu récord se guardan en este navegador. La sala dura hasta 12 horas. Evita incluir datos personales en tu apodo.</p>
 </main>
 <script src="art.js"></script><script src="edit.js"></script><script src="config.js"></script><script src="bridge.js"></script><script src="phone.js"></script>
-<script src="passport.js"></script></body></html>
+<script src="mensajes.js"></script><script src="passport.js"></script></body></html>

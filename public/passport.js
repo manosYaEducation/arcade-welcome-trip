@@ -8,6 +8,7 @@ function show(id){
  if(activeCode)$('collectBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
 window.showStall=show;
 function draw(){
+ window.WTMural?.setStalls(stalls.filter(s=>claimed.includes(s.id)));
  text('album','★ '+claimed.length+(claimed.length===1?' sello · ':' sellos · ')+(10*claimed.length)+' pts de colección');
  const box=$('shops');box.replaceChildren();
  for(const shop of stalls){
@@ -23,25 +24,27 @@ function draw(){
 function away(user){
  if(!activeCode)return;
  const previous=activeCode;activeCode='';closed.forEach(f=>f());closed=[];window.pausedPass=true;stopScan();$('collectBox').hidden=true;
- text('send','Volver a la feria');text('message',user?'Saliste de la plaza. Conservás tus marcas.':'Pase en pausa por inactividad. Conservás tus marcas.');
+ text('send','Volver a la feria');text('message',user?'Saliste de la plaza. Tus puntajes siguen guardados.':'Pase en pausa por inactividad. Tus puntajes siguen guardados.');
  const pause=()=>{if(!activeCode&&window.pausedPass)WTlive.offline()};
  if(user)WTlive.leave(previous).catch(()=>{}).finally(pause);else pause();
 }
 window.openAlbum=code=>{
  if(activeCode===code)return;
  closed.forEach(f=>f());activeCode=code;window.pausedPass=false;touch=sent=Date.now();hidden=0;
- $('collectBox').hidden=false;stalls=[];claimed=[];draw();
- status('Leé el QR del puesto o ingresá su código. Los descuentos son informativos.');
- closed=[WTlive.watchStalls(code,s=>{stalls=s;draw();if(pending&&s.length)show(pending)}),WTlive.watchMine(code,a=>{claimed=a.items;draw()})]
+ $('collectBox').hidden=false;stalls=[];claimed=[];
+ closed=window.WTMural ? [window.WTMural.start(code)] : [];
+ draw();
+ status('Escanea el QR del puesto o ingresa su código. Los descuentos son informativos.');
+ closed.push(WTlive.watchStalls(code,s=>{if(code!==activeCode)return;stalls=s;draw();if(pending&&s.length)show(pending)}),WTlive.watchMine(code,a=>{if(code!==activeCode)return;claimed=a.items;draw()}))
 }
 $('leave').onclick=()=>away(true);
 $('collect').onclick=async()=>{
  const id=$('shopCode').value.toUpperCase().trim(),s=stalls.find(o=>o.id===id);
- if(!s){status('Ingresá el código de un puesto de esta feria.');return}
- if(claimed.includes(id)){status('Ya tenés este sello.');return}
+ if(!s){status('Ingresa el código de un puesto de esta feria.');return}
+ if(claimed.includes(id)){status('Ya tienes este sello.');return}
  $('collect').disabled=true;
  try{await WTlive.collect(activeCode,id);status('¡Sello conseguido! '+(s.item||s.name)+' · +10 puntos');$('shopCode').value=''}
- catch{status('No se confirmó el sello. Revisá el código y la conexión.')}finally{$('collect').disabled=false}
+ catch{status('No pudimos confirmar el sello. Revisa el código y tu conexión.')}finally{$('collect').disabled=false}
 };
 function action(){touch=Date.now();if(activeCode&&touch-sent>25000&&!document.hidden){sent=touch;WTlive.touch(activeCode).catch(()=>{})}}
 window.refreshPlay=action;

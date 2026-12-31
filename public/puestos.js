@@ -12,15 +12,15 @@
   el('movie').onended = null;
   el('movie').onerror = null;
   const examples = [
-    { id:'CER242', name:'Arcilla de mar', description:'Elegí una concha y estampá su forma en un cuenco de greda.', offer:'10 % en el taller', item:'Caracola de cobre' },
-    { id:'MIE345', name:'Colmena del bosque', description:'Descubrí cómo cambia la miel según las flores del litoral.', offer:'Dos frascos con 15 % menos', item:'Abeja de ámbar' },
-    { id:'MAR678', name:'Taller de mareas', description:'Aprendé a anudar una pulsera con los colores del puerto.', offer:'Un dije con tu pulsera', item:'Brújula de Brisa' }
+    { id:'CER242', name:'Arcilla de mar', description:'Elige una conchita de mar y estampa su forma en un cuenco de greda.', offer:'10 % en el taller', item:'Caracola de cobre' },
+    { id:'MIE345', name:'Colmena del bosque', description:'Descubre cómo cambia la miel según las flores del litoral.', offer:'15 % de descuento por dos frascos', item:'Abeja de ámbar' },
+    { id:'MAR678', name:'Taller de mareas', description:'Aprende a tejer una pulsera con los colores del puerto.', offer:'Un colgante con tu pulsera', item:'Brújula de Brisa' }
   ].map(s => ({...s, demo:true, enabled:true}));
-  const key = 'awt2:puestos-v1';
+  const key = 'puestos-v1';
   const limits = {name:36,description:120,offer:50,item:50};
   let records = examples;
   try {
-    const data = JSON.parse(localStorage.getItem(key));
+    const data = JSON.parse(trial.read(key));
     if (Array.isArray(data) && data.length <= 24 && data.every(s => s && /^[A-Z2-9]{6}$/.test(s.id) &&
       Object.entries(limits).every(([k,lim])=>typeof s[k]==='string' && s[k].length<=lim))) records=data;
   } catch {}
@@ -80,7 +80,7 @@
     lastRoom=el('room')?.textContent.trim() || '';
     link.hidden=true;
     if (/^[A-Z2-9]{6}$/.test(lastRoom) && /^https?:$/.test(location.protocol) && window.drawQR) {
-      link.href=location.origin+'/phone.html?room='+lastRoom+'&stall='+current.id;
+      link.href=location.origin+'/phone.html?room='+lastRoom+'&stall='+current.id+trial.suffix;
       window.drawQR(el('stQR'),link.href);
       link.hidden=false;
     }
@@ -127,7 +127,7 @@
     c.fillStyle='#160c27e8';c.fillRect(26,295,515,201);
     c.fillStyle='#78ffe6';c.font='bold 35px monospace';c.fillText(current.demo?'MUESTRA / '+current.id:'PUESTO / '+current.id,48,352);
     c.fillStyle='#fff6de';c.font='bold 52px Segoe UI,sans-serif';c.fillText(current.item||current.name,48,422,465);
-    c.fillStyle='#ffd95c';c.font='bold 30px Segoe UI,sans-serif';c.fillText(current.offer||'Descubrí el puesto',48,470,460);
+    c.fillStyle='#ffd95c';c.font='bold 30px Segoe UI,sans-serif';c.fillText(current.offer||'Conoce el puesto',48,470,460);
   }
   function show(i) {
     hide();
@@ -142,7 +142,7 @@
     el('adLabel').textContent=current?.name||'No hay puestos activos';
     el('adLabel').title=current?.name||'';
     rotateAt=performance.now()+11500;
-    if(!current){vista.textContent='Activá una ficha desde Estación.';return}
+    if(!current){vista.textContent='Activa una ficha en «Estación».';return}
     const attachment=media.get(current.id);
     function fallback() {
       const can=document.createElement('canvas');can.width=960;can.height=540;
@@ -184,7 +184,7 @@
   }
   show(0);setInterval(tick,100);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="stEditor"><div class="line"><h2>Puestos de la feria</h2><button id="stCancel" aria-label="Volver">✕</button></div>
-    <div class="st-row"><select aria-label="Elegí un puesto" id="stList"></select><button id="stNew">＋ Nuevo</button></div>
+    <div class="st-row"><select aria-label="Elige un puesto" id="stList"></select><button id="stNew">＋ Nuevo</button></div>
     <form id="stForm">
     <div class="st-row"><label><input type="checkbox" id="stActive"> Visible en la feria</label><code id="stId"></code></div>
     <label>Nombre del puesto<input id="stname" required maxlength="36"></label>
@@ -215,7 +215,7 @@
     el('stNew').disabled=records.length>=24;
     for(const k of Object.keys(limits))el('st'+k).value=draft[k];
     el('stFile').value='';el('stDrop').hidden=!media.has(draft.id);el('stRemove').checked=false;
-    el('stWarn').textContent=draft.demo?'Ejemplo editable. Cambiá los textos antes de anunciar una oferta.':'';
+    el('stWarn').textContent=draft.demo?'Ejemplo editable. Cambia los textos antes de anunciar una oferta.':'';
   }
   el('stEdit').onclick=()=>{fill(current||records[0]);editor.showModal()};
   el('stCancel').onclick=()=>editor.close();
@@ -223,11 +223,16 @@
   el('stNew').onclick=()=>{fill();el('stname').focus()};
   function drop(id){if(media.has(id))URL.revokeObjectURL(media.get(id).url);media.delete(id)}
   function commit(){
-    try{localStorage.setItem(key,JSON.stringify(records))}catch{alert('La ficha se mantendrá solo durante esta sesión.')}
+    try{trial.write(key,JSON.stringify(records))}catch{alert('La ficha se mantendrá solo durante esta sesión.')}
     editor.close();
     show(Math.max(0,active().findIndex(r=>r.id===draft.id)));
     window.dispatchEvent(new CustomEvent('stallschange'));
   }
+  window.stallDesk={
+    list:()=>records.map(s=>({...s,media:media.has(s.id)})),
+    edit(id){fill(records.find(s=>s.id===id));editor.showModal()},
+    present(id){const i=active().findIndex(s=>s.id===id);if(i>=0){show(i);enlarge()}}
+  };
   el('stDel').onclick=()=>{
     if(!confirm('¿Eliminar la ficha de '+draft.name+'?'))return;
     drop(draft.id);records=records.filter(s=>s.id!==draft.id);commit()
@@ -236,10 +241,10 @@
     e.preventDefault();
     const s={...draft,enabled:el('stActive').checked};
     for(const k of Object.keys(limits))s[k]=el('st'+k).value.trim().slice(0,limits[k]);
-    if(!s.name){el('stWarn').textContent='Escribí el nombre del puesto.';return}
+    if(!s.name){el('stWarn').textContent='Escribe el nombre del puesto.';return}
     const f=el('stFile').files[0];
     if(f&&!['image/jpeg','image/png','image/webp','video/webm','video/mp4'].includes(f.type)){
-      el('stWarn').textContent='Usá JPG, PNG, WebP, WebM o MP4.';return
+      el('stWarn').textContent='Usa JPG, PNG, WebP, WebM o MP4.';return
     }
     if(f||el('stRemove').checked)drop(s.id);
     if(f)media.set(s.id,{url:URL.createObjectURL(f),video:f.type.startsWith('video/')});

@@ -238,13 +238,13 @@
         panel(note.x-note.label.length*7-7,note.y-16,note.label.length*14+14,32);
         text(note.label,note.x,note.y,21,note.color);
       }
-      let guide='← →  /  A D   ·   Tocá o arrastrá   ·   Mando con palanca o cruceta';
-      if(camStatus==='fallback' && clock<6) guide='Cámara no disponible   ·   Usá las flechas, la pantalla o el mando';
+      let guide='← →  /  A D   ·   Toca o arrastra   ·   Control con palanca o cruceta';
+      if(camStatus==='fallback' && clock<6) guide='Cámara no disponible   ·   Usa las flechas, la pantalla o el control';
       else if(camStatus==='ready' && input!=='pad') {
-        guide='Mové la mano a la izquierda o derecha   ·   Quedate quieto para frenar';
+        guide='Mueve la mano a la izquierda o a la derecha   ·   Detenla para frenar';
         box(85-60*leftSignal,510,60*leftSignal,10,mint);box(W-85,510,60*rightSignal,10,mint);
-      } else if(input==='pad') guide='Mando conectado   ·   Usá la palanca izquierda o la cruceta';
-      if (idleTime>13) guide='¡Movete! El turno se libera en '+Math.ceil(20-idleTime)+' s';
+      } else if(input==='pad') guide='Control conectado   ·   Usa la palanca izquierda o la cruceta';
+      if (idleTime>13) guide='¡Muévete! El turno se libera en '+Math.ceil(20-idleTime)+' s';
       text(guide,480,515,18,cream,'center',780);
       if(intro>0 || outro>0) {
         panel(153,157,654,174,ink);
@@ -254,9 +254,9 @@
           text((player.name||'Viajero')+'   +'+score+' luces',480,274,26,cream,'center',610);
         } else if(promptWait>0) {
           text('Activando la cámara',480,215,32,mint);
-          text('También podés jugar sin permiso de cámara',480,270,20);
+          text('También puedes jugar sin activar la cámara',480,270,20);
         } else {
-          text('¡Juntá 20 luces!',480,210,36,gold);
+          text('¡Junta 20 luces!',480,210,36,gold);
           sprite('light',250,273,4);text('+1',306,273,25);
           sprite('star',431,273,4);text('+3',490,273,25);
           sprite('storm',616,273,4);text('−1',677,273,25,rose);

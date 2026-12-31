@@ -61,7 +61,7 @@ $('world').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.l
 const hit=[...poses].reverse().find(o=>Math.abs(x-o.px)<52*o.z&&y>o.py-117*o.z&&y<o.py+10);if(hit)pick(hit.p)};
 $('next').onclick=nextScene;
 $('resetLight').onclick=()=>{if(confirm('¿Reiniciar las luces de la feria? Los récords se conservan.')){lights=0;save('lights',0);apply();$('settings').close()}};
-$('full').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{notify('Usá F11 para pantalla completa')}};
+$('full').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{notify('Presiona F11 para ver la pantalla completa')}};
 $('quick').onclick=()=>{const p=hero();p.outfit=rnd(4);p.pet=rnd(6);enter(p)};
 $('config').onclick=()=>{$('eventName').value=settings.name;$('limit').value=settings.goal;$('rotation').value=settings.rotation;$('demoGuests').checked=settings.demo;$('settings').showModal()};
 $('apply').onclick=()=>{if(!$('limit').reportValidity())return;settings={name:$('eventName').value.trim()||defaults.name,goal:+$('limit').value||100,rotation:+$('rotation').value,demo:$('demoGuests').checked};save('fair',settings);apply();changed=performance.now();$('settings').close()};
@@ -77,22 +77,26 @@ function start(cam){
 $('mode').close();playing=true;active=selected;
 $('game').hidden=false;$('world').hidden=true;$('leaders').hidden=true;$('headsup').hidden=true;$('exit').hidden=false;$('notice').hidden=true;
 for(const id of ['play','choose','quick','config','join','next'])$(id).disabled=true;
-text('advice','En juego · Movete para recoger luces · Esc para salir');
+text('advice','En juego · Muévete para juntar luces · Esc para salir');
 Caza.start($('game'),{...active},finish,cam)
 }
 function stop(){
 Caza.stop();playing=false;active=null;$('game').hidden=true;$('world').hidden=false;$('leaders').hidden=false;$('headsup').hidden=false;$('exit').hidden=true;$('notice').hidden=false;
 for(const id of ['play','choose','quick','config','join','next'])$(id).disabled=false;
-auto=changed=performance.now();text('advice','Tocá un personaje para elegirlo · Flechas, mando, cámara o puntero');if(waiting.length)pick(waiting[0]);drawn(auto/1000)
+auto=changed=performance.now();text('advice','Toca un personaje para elegirlo · Flechas, control, cámara o mouse');if(waiting.length)pick(waiting[0]);drawn(auto/1000)
 }
-function finish(score){
-const p=active;if(!p)return;p.last=Date.now();
+function recordRound(p,score){
+p.last=Date.now();
 p.best=Math.max(p.best||0,score);p.plays=(p.plays||0)+1;p.hat=p.hat||score>=20;
 let ix=waiting.indexOf(p);if(ix>=0)waiting.splice(ix,1);
-if(p.remote&&room)api('result',{...room,id:p.id,score}).catch(()=>notify('La marca quedó solo en la estación',5500));
+if(p.remote&&room)api('result',{...room,id:p.id,score}).catch(()=>notify('El puntaje se guardó solo en la estación',5500));
 if(p.host)save(p.id,p);else if(!p.bot&&!p.remote)save('visitor',p);
 const crossed=lights<settings.goal&&lights+score>=settings.goal;
-lights+=score;save('lights',lights);apply();pick(p);stop();
+lights+=score;save('lights',lights);apply();return crossed
+}
+function finish(score){
+const p=active;if(!p)return;
+const crossed=recordRound(p,score);pick(p);stop();
 text('result',p.name+' · '+glow(score));text('reward',(crossed?'¡Encendimos el faro! ':'')+(score>=20?'Pin de estrella conseguido. ':'')+'Récord '+p.best+' · '+rounds(p.plays)+'. '+(waiting.length?'Siguiente turno para '+waiting[0].name+'.':'Tu aporte ya está en la plaza.'));
 $('summary').showModal();clearTimeout(window.backTimer);window.backTimer=setTimeout(()=>$('summary').close(),9500);
 $('again').onclick=()=>{clearTimeout(window.backTimer);$('summary').close();pick(p);$('play').click()}}
@@ -117,27 +121,32 @@ const live=ads.length>0;
 $('ad').hidden=live;v.hidden=!live;text('adNum',(adIndex+1)+' / '+(ads.length||3));
 if(!live){text('adLabel',promos[adIndex][0]);poster(performance.now()/1000);adTimer=setTimeout(rotateAd,9500);return}
 const clip=ads[adIndex];text('adLabel',clip.name);v.muted=true;v.src=clip.url;
-v.onended=rotateAd;v.onerror=()=>{if(ads[adIndex]!==clip)return;URL.revokeObjectURL(clip.url);ads.splice(adIndex,1);adIndex%=ads.length||1;text('fileInfo','Video incompatible. Probá con otro MP4 o WebM.');updateAd()};
-v.play().catch(()=>{if(v.src===clip.url&&v.paused)text('adLabel','Tocá para reproducir')})}
+v.onended=rotateAd;v.onerror=()=>{if(ads[adIndex]!==clip)return;URL.revokeObjectURL(clip.url);ads.splice(adIndex,1);adIndex%=ads.length||1;text('fileInfo','Video incompatible. Prueba con otro archivo MP4 o WebM.');updateAd()};
+v.play().catch(()=>{if(v.src===clip.url&&v.paused)text('adLabel','Toca para reproducir')})}
 function rotateAd(){adIndex=(adIndex+1)%(ads.length||3);updateAd()}
 $('movie').onclick=()=>$('movie').play().catch(()=>{});
 $('adNext').onclick=rotateAd;
 function loadAds(files){for(const clip of ads)URL.revokeObjectURL(clip.url);ads=Array.from(files).map(f=>({url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,'')}));adIndex=0;updateAd();text('fileInfo',ads.length?ads.length+' videos cargados solo en este equipo.':'Se muestran carteles de ejemplo.')}
 $('files').onchange=e=>loadAds(e.target.files);$('clearAd').onclick=()=>{$('files').value='';loadAds([])};
 async function connect(){
+if(trial.local){
+ text('status','ENSAYO LOCAL');text('joinTitle','Prueba la feria');
+ text('local','Agrega pases de prueba, juega y revisa el ranking. Todo queda en esta pestaña.');
+ return
+}
 if(location.protocol==='file:')return;
 try{
-room=await api('room',{});window.dispatchEvent(new Event('roomready'));link=location.origin+'/phone.html?room='+room.code;
+room=await api('room',{});window.dispatchEvent(new Event('roomready'));link=location.origin+'/phone.html?room='+room.code+trial.suffix;
 drawQR($('qr'),link);$('link').href=link;$('qrBlock').hidden=false;$('local').hidden=true;
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-text('joinTitle',local?'Probar pasaporte':'Escaneá para entrar');text('status',local?'SALA LOCAL':'SALA ABIERTA');text('room',room.code);text('info',local?'Abrí el QR en otra pestaña de este PC.':'Traé tu personaje a la pantalla.');poll()
-}catch{ text('status','SIN SALA · RECARGAR');text('local','Sin servidor de sala. Usá el editor para agregar visitantes.')}}
+text('joinTitle',local?'Probar pasaporte':'Escanea para entrar');text('status',local?'SALA LOCAL':'SALA ABIERTA');text('room',room.code);text('info',local?'Abre el QR en otra pestaña de este computador.':'Trae tu personaje a la pantalla.');poll()
+}catch{ text('status','SIN SALA · RECARGAR');text('local','No se pudo abrir la sala. Usa el editor para agregar visitantes.')}}
 async function poll(){try{
 let result=await api('poll?code='+room.code,null,room.secret);
 for(const p of result.players){enter({...p,remote:true});window.readPresence?.(p.id)}
 if(result.players.length&&playing)text('advice','En juego · '+waiting.filter(p=>p!==active).length+' esperando');
 if($('status').textContent==='RECONECTANDO')text('status','SALA ACTIVA')
-}catch(e){if(e.message.includes('vencida')){text('status','SALA VENCIDA');text('info','Recargá la estación para abrir otra sala.');return}text('status','RECONECTANDO')}
+}catch(e){if(e.message.includes('vencida')){text('status','SALA VENCIDA');text('info','Recarga la página para abrir otra sala.');return}text('status','RECONECTANDO')}
 setTimeout(poll,1800)}
 for(const h of hosts){enter(h,false);crowd[crowd.length-1].birth=-5000}
 pick(hosts[1]);const prior=load('visitor',null);
