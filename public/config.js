@@ -1,0 +1,1 @@
+window.FIREBASE_CONFIG={"apiKey":"AIzaSyDN33Xaj5qDhhmmg5lsq0mErmCLpcDacEk","authDomain":"arcade-welcome-trip-v2.firebaseapp.com","projectId":"arcade-welcome-trip-v2","appId":"1:642144404084:web:8a7a42e0ff9c3e4dbb4721","databaseURL":"https://arcade-welcome-trip-v2-default-rtdb.firebaseio.com"};

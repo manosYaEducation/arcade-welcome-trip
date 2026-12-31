@@ -1,0 +1,239 @@
+/*
+ * Firebase Hosting + Realtime Database · sala de prueba.
+ * Activar el acceso anónimo, crear la base en modo bloqueado y publicar las
+ * reglas de este directorio. En las dos páginas cargar este archivo después
+ * de edit.js y antes de plaza.js o phone.js. Configuración web pública por
+ * /__/firebase/init.json o window.FIREBASE_CONFIG. Nunca usar claves privadas.
+ */
+(() => {
+  'use strict';
+  if (location.protocol === 'file:') return;
+  const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/';
+  const TTL = 12 * 60 * 60 * 1000;
+  const expired = () => new Error('Sala inexistente o vencida');
+  const registry = 'awt:preview:rooms';
+  let connection, station, passport, current;
+  const checked = code => {
+    if (!/^[A-Z2-9]{6}$/.test(code || '')) throw expired();
+    return code;
+  };
+  function codeForRoom() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from(crypto.getRandomValues(new Uint8Array(6)), b => letters[b % letters.length]).join('');
+  }
+  async function setup() {
+    const config = window.FIREBASE_CONFIG || await fetch('/__/firebase/init.json', {cache:'no-store'}).then(r => {
+      if (!r.ok) throw Error('Falta la configuración web de Firebase');
+      return r.json();
+    });
+    if (!config.apiKey || !config.databaseURL) throw Error('Configurá una app web y Realtime Database en Firebase');
+    const [appSDK,authSDK,R] = await Promise.all(['app','auth','database'].map(part => import(SDK+'firebase-'+part+'.js')));
+    const app = appSDK.initializeApp(config,'welcome-trip');
+    const auth = authSDK.getAuth(app);
+    await auth.authStateReady();
+    const user = auth.currentUser || (await authSDK.signInAnonymously(auth)).user;
+    const db = R.getDatabase(app);
+    const client = {db,R, user:user.uid, at:path=>R.ref(db,path), online:null};
+    R.onValue(client.at('.info/connected'), snap=>{client.online=snap.val()===true});
+    current=client;
+    return client;
+  }
+  function forget(client,code) {
+    client.R.remove(client.at('rooms/'+code)).then(()=>{
+      try {
+        const rooms=JSON.parse(localStorage.getItem(registry)||'{}');
+        delete rooms[code];
+        localStorage.setItem(registry,JSON.stringify(rooms));
+      } catch {}
+    }).catch(()=>{});
+  }
+  function retain(client,code,until) {
+    // La caducidad de permisos se controla en las reglas con el reloj del
+    // servidor. La limpieza física desde la estación es de mejor esfuerzo.
+    try {
+      const rooms=JSON.parse(localStorage.getItem(registry)||'{}');
+      rooms[code]=until;
+      localStorage.setItem(registry,JSON.stringify(rooms));
+      for (const [id,time] of Object.entries(rooms)) {
+        if (/^[A-Z2-9]{6}$/.test(id) && time<=Date.now()) forget(client,id);
+      }
+    } catch {}
+    setTimeout(()=>forget(client,code),TTL);
+  }
+  async function createRoom(client) {
+    const {R,user,at}=client;
+    let code;
+    for (let attempt=0;attempt<3;attempt++) {
+      code=codeForRoom();
+      try {
+        await R.set(at('rooms/'+code+'/meta'),{owner:user,born:R.serverTimestamp()});
+        break;
+      } catch (error) {
+        if (attempt===2 || error.code!=='PERMISSION_DENIED') throw error;
+      }
+    }
+    const state={code,pending:new Map(),seen:new Map(),until:Date.now()+TTL,error:null};
+    station=state;
+    retain(client,code,state.until);
+    const receive=snapshot=>{
+      const id=snapshot.key;
+      const {name,kind,outfit,pet,hat,sent}=snapshot.val();
+      if (state.seen.get(id)===sent) return;
+      state.seen.set(id,sent);
+      state.pending.set(id,{id,name,kind,outfit,pet,hat});
+    };
+    const fail=()=>{state.error=expired()};
+    const queue=at('rooms/'+code+'/joins');
+    const unsub=[R.onChildAdded(queue,receive,fail),R.onChildChanged(queue,receive,fail)];
+    state.stop=()=>unsub.splice(0).forEach(stop=>stop());
+    setTimeout(state.stop,TTL);
+    // El permiso reside en auth.uid. El QR solo incluye el código de sala.
+    return {code};
+  }
+  function listenScore(client,code) {
+    if (passport && passport.code===code && !passport.error) return passport;
+    if (passport) passport.stop();
+    const state={code,data:{best:0,plays:0},until:Date.now()+TTL};
+    state.stop=client.R.onValue(client.at('rooms/'+code+'/scores/'+client.user),snapshot=>{
+      state.data=snapshot.val()||{best:0,plays:0};
+    },()=>{state.error=expired()});
+    passport=state;
+    return state;
+  }
+  async function bridge(path,body) {
+    const [operation,query]=path.split('?');
+    const client=await (connection ||= setup().catch(e=>{connection=null;throw e}));
+    const {at,R,user}=client;
+    if (operation==='room') return createRoom(client);
+    const code=checked(body?.code||new URLSearchParams(query).get('code'));
+    if (operation==='join') {
+      const {name,kind,outfit,pet,hat}=body.player;
+      try {
+        if (client.paused) window.WTlive.online();
+        await R.update(at('rooms/'+code),{
+          ['joins/'+user]:{name,kind,outfit,pet,hat,sent:R.serverTimestamp()},
+          ['activity/'+user+'/last']:R.serverTimestamp(),
+          ['activity/'+user+'/left']:false
+        });
+      } catch (error) {
+        if (error.code==='PERMISSION_DENIED') throw expired();
+        throw error;
+      }
+      listenScore(client,code);
+      return {ok:true};
+    }
+    if (operation==='score') {
+      const state=listenScore(client,code);
+      if (state.error || Date.now()>=state.until) throw expired();
+      return state.data;
+    }
+    if (!station || station.code!==code || station.error || Date.now()>=station.until) throw expired();
+    if (operation==='poll') {
+      if (client.online===false) throw Error('Reconectando con la plaza');
+      // La vista consulta este búfer local. Solo los cambios viajan por RTDB.
+      const players=[...station.pending.values()];
+      station.pending.clear();
+      return {players};
+    }
+    if (operation==='result' && station.seen.has(body.id)) {
+      const result=await R.runTransaction(at('rooms/'+code+'/scores/'+body.id),previous=>({
+        best:Math.max(previous?.best||0,body.score),plays:(previous?.plays||0)+1
+      }),{applyLocally:false});
+      return {ok:result.committed,...result.snapshot.val()};
+    }
+    throw Error('Acción no disponible');
+  }
+  function session() {
+    if (!current) throw Error('Abrí la sala o enviá tu pase antes de continuar');
+    return current;
+  }
+  function owner() {
+    if (!station || station.error || Date.now()>=station.until) throw expired();
+    return station.code;
+  }
+  function activity(snap) {
+    const value=snap.val()||{};
+    return {last:value.last||0,items:Object.keys(value.items||{}),left:value.left===true};
+  }
+  function observe(location,callback,children=false) {
+    const {R,at}=session();
+    const events=children?[R.onChildAdded,R.onChildChanged]:[R.onValue];
+    const cancel=events.map(listen=>listen(at(location),callback,error=>{
+      console.warn('Escucha de sala interrumpida',error.code);
+    }));
+    const stop=()=>{clearTimeout(timer);cancel.splice(0).forEach(unsub=>unsub())};
+    const timer=setTimeout(stop,TTL);
+    return stop;
+  }
+  async function presence(code,left,sid) {
+    const {R,at,user}=session();
+    if (current.paused) window.WTlive.online();
+    const patch={last:R.serverTimestamp(),left};
+    if (sid!==undefined) patch['items/'+checked(sid)]=true;
+    await R.update(at('rooms/'+checked(code)+'/activity/'+user),patch);
+    return true;
+  }
+  window.WTlive={
+    async publishStalls(stalls) {
+      const {R,at}=session();
+      if (!Array.isArray(stalls)||stalls.length>24) throw Error('Máximo 24 puestos');
+      const entries={};
+      stalls.forEach((s,position)=>{
+        const {id,name,description='',offer='',item=''}=s;
+        if (!/^[A-Z2-9]{6}$/.test(id)||entries[id]||!name||
+          [name,description,offer,item].some((v,i)=>typeof v!=='string'||v.length>[36,120,50,50][i]))
+          throw Error('Revisá los datos, códigos y longitudes de los puestos');
+        entries[id]={id,name,description,offer,item,position};
+      });
+      await R.set(at('rooms/'+owner()+'/stalls'),stalls.length?entries:null);
+      return true;
+    },
+    watchStalls(code,callback) {
+      return observe('rooms/'+checked(code)+'/stalls',snap=>{
+        callback(Object.values(snap.val()||{}).sort((a,b)=>a.position-b.position)
+          .map(({id,name,description,offer,item})=>({id,name,description,offer,item})));
+      });
+    },
+    watchActivities(callback) {
+      return observe('rooms/'+owner()+'/activity',snap=>callback(snap.key,activity(snap)),true);
+    },
+    watchMine(code,callback) {
+      return observe('rooms/'+checked(code)+'/activity/'+session().user,snap=>callback(activity(snap)));
+    },
+    touch:code=>presence(code,false),
+    leave:code=>presence(code,true),
+    collect:(code,sid)=>presence(code,false,checked(sid)),
+    async closeRoom() {
+      const {R,at}=session(),code=owner(),closing=station;
+      await R.remove(at('rooms/'+code));
+      closing.stop();
+      closing.error=expired();
+      try {
+        const rooms=JSON.parse(localStorage.getItem(registry)||'{}');
+        delete rooms[code];localStorage.setItem(registry,JSON.stringify(rooms));
+      } catch {}
+    },
+    offline() {
+      if (!current||station||current.paused) return;
+      current.paused=true;
+      current.R.goOffline(current.db);
+    },
+    online() {
+      if (!current||!current.paused) return;
+      current.paused=false;
+      current.R.goOnline(current.db);
+    }
+  };
+  window.api=async function firebaseAPI(path,body) {
+    let timer;
+    try {
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Sin conexión con Firebase')),20000)});
+      return await Promise.race([bridge(path,body),timeout]);
+    } catch(error) {
+      if (path==='room') console.warn('No se pudo abrir la sala',error.code||error.message);
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+})();

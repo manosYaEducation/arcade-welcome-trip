@@ -25,7 +25,7 @@
       listeners.push(() => el.removeEventListener(name, fn));
     };
     let raf, dead = false, pointer = null, x = W/2, velocity = 0;
-    let clock = 0, intro = 1.5, outro = 0, last, score = 0, cooldown = 0;
+    let clock = 0, intro = 1.5, outro = 0, last, score = 0, cooldown = 0, idleTime = 0;
     let next = 0, serial = 0, lastX = x, dropList = [], particles = [], notes = [];
     let input = 'common', promptWait = useCamera ? 5 : 0, camStatus = useCamera ? 'request' : 'off';
     let stream = null, video = null, sample = null, previous = null;
@@ -110,6 +110,7 @@
     listen(window, 'blur', () => {keys.clear(); pointer = null; velocity = 0;});
     listen(document, 'visibilitychange', () => {last = undefined; previous = null;});
     function point(e) {
+      idleTime = 0;
       const rect = canvas.getBoundingClientRect();
       if (rect.width) pointer = (e.clientX-rect.left)*W/rect.width;
       input = 'touch';
@@ -157,6 +158,8 @@
     function update(dt) {
       clock = Math.min(ROUND,clock+dt);
       const axis = getAxis();
+      idleTime=axis?0:idleTime+dt;
+      if(idleTime>=20){idleTime=0;window.dispatchEvent(new Event('turnidle'));return}
       velocity += (axis * 565 - velocity)*(1-Math.exp(-dt*21));
       x = clamp(x+dt*velocity,46,W-46);
       cooldown = Math.max(0,cooldown-dt);
@@ -241,6 +244,7 @@
         guide='Mové la mano a la izquierda o derecha   ·   Quedate quieto para frenar';
         box(85-60*leftSignal,510,60*leftSignal,10,mint);box(W-85,510,60*rightSignal,10,mint);
       } else if(input==='pad') guide='Mando conectado   ·   Usá la palanca izquierda o la cruceta';
+      if (idleTime>13) guide='¡Movete! El turno se libera en '+Math.ceil(20-idleTime)+' s';
       text(guide,480,515,18,cream,'center',780);
       if(intro>0 || outro>0) {
         panel(153,157,654,174,ink);

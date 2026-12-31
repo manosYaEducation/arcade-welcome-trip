@@ -1,0 +1,9 @@
+*.log
+*.env*
+firebase.json
+database.rules.json
+.firebase
+.firebaserc
+*.md
+node_modules
+.git
