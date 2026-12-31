@@ -1,0 +1,15 @@
+{
+  "target": "local",
+  "connected": 2,
+  "thirdDenied": true,
+  "oneLeft": true,
+  "elapsed": 53,
+  "moves": 18,
+  "score": "610",
+  "beams": 8,
+  "pairedResult": false,
+  "claimedBoth": false,
+  "framesWithGameData": 51,
+  "observedBytes": 8618,
+  "privateMarkersFound": 0
+}

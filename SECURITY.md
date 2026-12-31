@@ -1,0 +1,39 @@
+# Reglas internas de seguridad y privacidad
+
+Aplican a la versión 1.0 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
+
+## Acceso mínimo por función
+
+| Recurso | Quién puede usarlo | Límite y cierre |
+| --- | --- | --- |
+| Plaza de feria | La sesión anónima que creó la sala administra sus pases, puntajes, puestos y publicaciones. | El código de ingreso no otorga permisos de administración. Los permisos de sesión duran hasta 12 horas. |
+| Teléfono | El visitante registra su propio personaje, envía su mensaje y lee sus resultados. | Un mensaje pendiente queda fuera del proyector. Requiere aprobación de la estación. |
+| Proyector | La estación copia la plaza pública o el lienzo de juego. | Nunca copiar el panel, los datos privados de conexión, el DOM completo ni el video de la cámara. |
+| Invitación de dupla | El primer invitado que confirma la entrada recibe el asiento B. El anfitrión controla A. | Enlace de un uso con 128 bits al azar. Ingreso por cinco minutos. Sesión hasta quince minutos, con máximo veinte rondas en la interfaz. |
+| Ronda en línea | Cada participante escribe su control. Solo el anfitrión confirma la fase y el puntaje. | El rol B no puede modificar la puntuación ni ocupar el asiento A. Si el anfitrión sale, termina la sala. |
+| Contrato local | Solo el emisor ficticio puede entregar una unidad de la edición 1 a cada cuenta de prueba. | Entregas repetidas, transferencias y aprobaciones se rechazan. El saldo local no acredita propiedad real. |
+
+### Reglas operativas
+
+1. **Separar entornos.** Usar la rama de entrega y el proyecto de ensayo. Para pruebas locales usar `?prueba=1`. Para probar el QR con conectividad usar `?prueba=qr` y cerrar la sala al terminar. Conservar la rama histórica sin cambios.
+2. **Minimizar datos.** La dupla comparte controles binarios, diseño numérico del personaje, marcas de tiempo y estado de la ronda. El apodo, documento, contacto, correo, dirección de cuenta y video quedan fuera de ese intercambio. El proveedor de red puede procesar metadatos técnicos como IP. En la feria, no pedir datos sensibles. El Instagram es optativo y pasa por la moderación de la plaza.
+3. **Proteger invitaciones.** El código se comparte por el fragmento `#dupla=…` del enlace. El invitado lo retira de la barra tras aceptar. Quien lo reciba primero puede ocupar el cupo. Compartirlo por un canal privado y crear otra sala si se filtró. No registrar enlaces completos, tokens, UID ni ejemplos de contactos reales. Nunca usar el QR de invitación en una captura pública de una ronda activa.
+4. **Validar en Firebase.** La raíz niega lecturas y escrituras. Conservar las comprobaciones de rol, edad de sala, tipos, campos válidos y pertenencia. Corroborar los cambios de [database.rules.json](database.rules.json) en una sala aislada. No publicar reglas generales de desarrollo. No usar el PIN del panel como sustituto de la autorización de servidor. El PIN solo limita el acceso casual a esa interfaz local.
+5. **Cámara por decisión explícita.** El modo de manos solicita solo video. Procesa coordenadas en el navegador y no almacena imágenes ni graba. La dependencia de visión se carga desde los archivos locales. Su función de red solo acepta lecturas de recursos de memoria del mismo origen. No desactivar la prueba que detecta solicitudes externas. Al salir, denegar, perder visibilidad, cambiar a botones o vencer el turno, liberar las pistas de video y cerrar el detector. Si el permiso se concede tarde, cerrar esa pista también.
+6. **Cerrar y limpiar.** La salida normal de J1 elimina la dupla. J2 retira su presencia. Al conectar se solicita la misma limpieza al desconectar. El cierre normal intenta eliminar la cuenta anónima creada exclusivamente para la dupla. Se trata de limpieza de mejor esfuerzo. El límite de acceso por tiempo no garantiza eliminación física. Revisar residuos antes y después de un piloto. En la estación de feria usar **Cerrar sala**. Borrar los pases locales de demostración con **Reiniciar demo** al compartir un equipo.
+7. **Tratar puntajes como datos de prueba.** El cliente anfitrión calcula el juego. El navegador puede alterar su almacenamiento. La práctica no suma al ranking y puede demostrar el canje ficticio. No intercambiar estos datos por premios de valor. Antes de habilitar canjes reales se requiere una autoridad externa que valide ronda, beneficiario, edición, vencimiento y uso único.
+8. **Secretos y distribución.** No agregar secretos a Git, HTML, capturas, registros ni variables `VITE_*`. La configuración de la aplicación web de Firebase es pública. Las reglas son el límite de autorización. Excluir archivos de entorno, perfiles de Vercel, archivos de servicio, registros y salidas de pruebas con invitaciones. Mantener los paquetes fijados y revisar las licencias antes de actualizar el modelo.
+9. **Despliegues.** Revisar el proyecto y la rama, ejecutar pruebas locales y validar reglas antes de aplicarlas. Publicar primero una Preview aislada. Una actualización de reglas afecta al proyecto de Firebase compartido por sus previews. Comparar la versión desplegada y agregar únicamente las rutas previstas.
+10. **Sin fondos en esta versión.** No solicitar frases de recuperación, claves ni AVAX. No incluir firmas en el navegador. Una integración real deberá separar el emisor, los controles de abuso, los límites del patrocinador y la cuenta del visitante. No subir información de asistencia o contacto a una red pública.
+
+## Qué comprobar antes de un evento
+
+- El segundo dispositivo solo ve su lado, la apariencia genérica de la dupla y el juego. Un tercer dispositivo no entra.
+- Cerrar o invalidar una invitación al detectar una entrada incorrecta. Verificar las condiciones de luz y distancia de dos personas reales. Mantener botones disponibles.
+- Ensayar con al menos una red móvil y otra conexión. Verificar cuotas del proyecto y preparar una alternativa presencial.
+- Mantener un operador responsable de la moderación y una ruta para retirar contenido. Indicar de forma visible qué información se muestra.
+- No presentar datos de prueba como visitantes reales. El reporte no certifica capacidad para cientos de conexiones simultáneas.
+
+## Incidente
+
+Cerrar la sala y ocultar el proyector si se expuso información. Retirar el mensaje de la plaza, invalidar invitaciones y suspender el piloto si es necesario. Avisar en privado a quien administra el proyecto. Para reproducir, anotar versión, paso y hora aproximada sin conservar imágenes, enlaces, perfiles de asistentes ni identificadores reales. Corregir en una rama, crear una prueba de regresión y volver a validar antes de reabrir.

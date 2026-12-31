@@ -1,0 +1,32 @@
+{
+  "summary": [
+    {
+      "format": "http",
+      "duo": true,
+      "flight": true,
+      "caza": true,
+      "practice": true,
+      "issuedOnce": true,
+      "secondPassEmpty": true,
+      "closed": true,
+      "restored": true,
+      "reset": true,
+      "idle": true
+    },
+    {
+      "format": "file",
+      "duo": true,
+      "flight": true,
+      "caza": true,
+      "practice": true,
+      "issuedOnce": true,
+      "secondPassEmpty": true,
+      "closed": true,
+      "restored": true,
+      "reset": true,
+      "idle": true
+    }
+  ],
+  "logs": [],
+  "external": []
+}

@@ -1,0 +1,48 @@
+{
+  "alcance": "Brisa, edición 1. Cazaluces acredita una ronda en memoria y Vuelo de Brisa consulta el saldo mediante ERC-1155.",
+  "entorno": "EthereumJS VM en memoria. Construcción del contrato local y llamadas directas, sin transacciones firmadas ni conexión a red.",
+  "compilador": "0.8.24+commit.e11b9ed9.Emscripten.clang",
+  "dependencias": {
+    "@ethereumjs/util": "9.1.0",
+    "@ethereumjs/vm": "8.1.1",
+    "@openzeppelin/contracts": "5.2.0",
+    "buffer": "6.0.3",
+    "esbuild": "0.25.12",
+    "ethers": "6.16.0",
+    "events": "3.3.0",
+    "process": "0.11.10",
+    "solc": "0.8.24",
+    "stream-browserify": "3.0.0",
+    "util": "0.12.5"
+  },
+  "openzeppelin": "5.2.0",
+  "limites": [
+    "No se ejecutó en Fuji ni en una red pública. No usa Privy ni comprueba control de billetera.",
+    "Direcciones y partidas sintéticas. El contrato confía en el emisor para validar la partida fuera de la cadena.",
+    "No se ejecutaron los juegos gráficos. El segundo lector consulta el contrato sin acceso a los resultados del primer juego.",
+    "Sin auditoría, metadatos, gestión de claves, medición de costos reales ni autorización firmada por un jugador."
+  ],
+  "escenarios": 128,
+  "operacionesEVM": 1539,
+  "exitosEVM": 898,
+  "reversionesEsperadas": 641,
+  "casosPorTipo": {
+    "interfazERC1155": 1,
+    "idBrisa": 1,
+    "destinoNulo": 1,
+    "sinPartida": 128,
+    "sinRol": 128,
+    "sinEntregaTrasRechazo": 128,
+    "entregaTrasRonda": 128,
+    "vueloConBrisa": 128,
+    "duplicado": 128,
+    "transferenciaIndividual": 128,
+    "transferenciaEnLote": 128,
+    "aprobacionDeOperador": 128,
+    "vueloSinBrisa": 128,
+    "conservaBrisa": 128,
+    "otraEdicion": 128
+  },
+  "rechazosLocalesSinLlamada": 256,
+  "resultado": "Todos los casos se comportaron como se esperaba. El conteo EVM excluye la creación del contrato y los rechazos locales."
+}

@@ -7,3 +7,14 @@ database.rules.json
 *.md
 node_modules
 .git
+.git*
+src
+scripts
+tests
+contracts
+evidence
+docs
+pnpm-lock.yaml
+package.json
+artifacts
+.pnpm-store

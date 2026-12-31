@@ -1,0 +1,20 @@
+const {lab,errors}=require('./support.cjs');
+const check=require('node:assert/strict');
+lab(async({base,browser})=>{
+  const p=await browser.newPage({viewport:{width:1360,height:830}});
+  const logs=errors(p);
+  p.on('worker',w=>console.log('Simulador',w.url().split('/').pop().slice(0,16)));
+  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+  await p.goto(base+'/arcade.html');
+  const snap=async key=>{await p.waitForTimeout(450);await p.screenshot({path:'artifacts/'+key+'.png',fullPage:true})};
+  await snap('portada');
+  await p.click('#wt-pass');await snap('pase');
+  await p.locator('details summary').click();await p.waitForTimeout(1500);
+  console.log('Lectura',await p.textContent('#wt-proof'));
+  await p.click('#wt-game-vuelo');await p.waitForTimeout(450);
+  console.log('Vuelo',await p.textContent('#wt-kind'));
+  await snap('vuelo');
+  await p.click('#wt-game-duo');await p.click('#wt-practice');await snap('duo');
+  await p.keyboard.press('Escape');await p.setViewportSize({width:390,height:844});await snap('celular');
+  check.deepEqual(logs,[]);
+}).catch(e=>{console.error(e.message.slice(0,580));process.exitCode=1});

@@ -5,8 +5,17 @@ const W=480,H=270, B='#21132e',ink='#190e24',w='#fff7df',gold='#ffcc30',teal='#3
 const cache=new Map();
 function asset(key,width,height,paint) {
  if(!cache.has(key)){
-  const c=document.createElement('canvas');c.width=width;c.height=height;
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  // Un solo lote de retratos en memoria. Reutiliza el lienzo más antiguo.
+  let c;
+  if(cache.size>=240&&key.startsWith('g-')){
+   for(const [entry,old] of cache)if(entry.startsWith('g-')){
+    cache.delete(entry);c=old;break
+   }
+  }
+  c??=document.createElement('canvas');
+  if(c.width!==width)c.width=width;if(c.height!==height)c.height=height;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.clearRect(0,0,width,height);g.imageSmoothingEnabled=false;
   const r=(x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(round(x),round(y),round(a),round(b));};
   const l=(x,y,a,b,c,z=1)=>{let n=Math.max(1,Math.ceil(Math.max(Math.abs(a-x),Math.abs(b-y))));for(let i=0;i<=n;i++)r(x+(a-x)*i/n,y+(b-y)*i/n,z,z,c)};
   const e=(x,y,a,b,c)=>{for(let j=-b;j<=b;j++){let f=round(a*Math.sqrt(1-j*j/(b*b)));r(x-f,y+j,1+2*f,1,c)}};
@@ -18,10 +27,6 @@ function asset(key,width,height,paint) {
    }
   };
   paint({r,l,e,box,matrix,outline,g});
-  // Una jornada puede generar miles de combinaciones. Acota solo los retratos.
-  if(cache.size>=240&&key.startsWith('g-')){
-   for(const entry of cache.keys())if(entry.startsWith('g-')){cache.delete(entry);break}
-  }
   cache.set(key,c);
  }
  return cache.get(key);

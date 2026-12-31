@@ -51,7 +51,7 @@ function bot(){const p=hero();p.name=['Mar','Sol','Río','Luz','Ariel','Rayo','K
 function tick(now){
 requestAnimationFrame(tick);
 if(now-last<33)return;last=now;
-if(!playing){
+if(!playing&&!window.wtPlayers?.length){
 if(settings.rotation&&now-changed>=settings.rotation*1000)nextScene();
 if(settings.demo&&now-auto>13500&&!document.querySelector('dialog[open]')){bot();auto=now}
 drawn(now/1000)}
@@ -97,6 +97,7 @@ lights+=score;save('lights',lights);apply();return crossed
 function finish(score){
 const p=active;if(!p)return;
 const crossed=recordRound(p,score);pick(p);stop();
+window.dispatchEvent(new CustomEvent('wt:caza',{detail:{player:p,score}}));
 text('result',p.name+' · '+glow(score));text('reward',(crossed?'¡Encendimos el faro! ':'')+(score>=20?'Pin de estrella conseguido. ':'')+'Récord '+p.best+' · '+rounds(p.plays)+'. '+(waiting.length?'Siguiente turno para '+waiting[0].name+'.':'Tu aporte ya está en la plaza.'));
 $('summary').showModal();clearTimeout(window.backTimer);window.backTimer=setTimeout(()=>$('summary').close(),9500);
 $('again').onclick=()=>{clearTimeout(window.backTimer);$('summary').close();pick(p);$('play').click()}}

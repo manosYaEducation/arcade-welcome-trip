@@ -1,0 +1,57 @@
+[
+  {
+    "label": "scripts/build.mjs",
+    "passed": true,
+    "ms": 2980
+  },
+  {
+    "label": "scripts/offline.mjs",
+    "passed": true,
+    "ms": 1305
+  },
+  {
+    "label": "tests/*.test.mjs",
+    "passed": true,
+    "ms": 232
+  },
+  {
+    "label": "tests/stress.mjs",
+    "passed": true,
+    "ms": 1639
+  },
+  {
+    "label": "tests/qa-mural.cjs",
+    "passed": true,
+    "ms": 284
+  },
+  {
+    "label": "tests/qa-evm.cjs",
+    "passed": true,
+    "ms": 4529
+  },
+  {
+    "label": "tests/qa-editor.cjs",
+    "passed": true,
+    "ms": 13538
+  },
+  {
+    "label": "tests/simulator.cjs",
+    "passed": true,
+    "ms": 1942
+  },
+  {
+    "label": "tests/camera.cjs",
+    "passed": true,
+    "ms": 15657
+  },
+  {
+    "label": "tests/web.cjs",
+    "passed": true,
+    "ms": 16273
+  },
+  {
+    "label": "tests/prueba-proyector.cjs",
+    "passed": true,
+    "ms": 13967
+  }
+]

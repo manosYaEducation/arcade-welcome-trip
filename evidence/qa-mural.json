@@ -1,0 +1,56 @@
+{
+  "seed": "serie-120-v1",
+  "archivo": "../database.rules.json",
+  "sha256": "9692cfdf0c6551cd60de4225f7b4c34b727ac02c27d0609524fd8e2ab77d3a90",
+  "escenarios": 120,
+  "metodo": "Evaluación local de las expresiones actuales sobre instantáneas sintéticas. Sin red ni usuarios reales.",
+  "alcance": "No ejecuta el motor de Firebase, ni mide concurrencia, rendimiento, disponibilidad, navegador o despliegue. Las expresiones regulares usan JavaScript.",
+  "casos": 11400,
+  "correctos": 11400,
+  "fallos": 0,
+  "permitidosEsperados": 3120,
+  "denegadosEsperados": 8280,
+  "porGrupo": {
+    "identidad": {
+      "casos": 2160,
+      "correctos": 2160,
+      "fallos": 0
+    },
+    "privacidad": {
+      "casos": 3120,
+      "correctos": 3120,
+      "fallos": 0
+    },
+    "mural": {
+      "casos": 1800,
+      "correctos": 1800,
+      "fallos": 0
+    },
+    "consentimiento": {
+      "casos": 840,
+      "correctos": 840,
+      "fallos": 0
+    },
+    "tiempos": {
+      "casos": 840,
+      "correctos": 840,
+      "fallos": 0
+    },
+    "moderación": {
+      "casos": 1320,
+      "correctos": 1320,
+      "fallos": 0
+    },
+    "sellos": {
+      "casos": 720,
+      "correctos": 720,
+      "fallos": 0
+    },
+    "puntajes": {
+      "casos": 600,
+      "correctos": 600,
+      "fallos": 0
+    }
+  },
+  "diferencias": []
+}

@@ -1,0 +1,37 @@
+{
+  "name": "arcade-welcome-trip",
+  "version": "1.0.0",
+  "packageManager": "pnpm@11.25.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "test:stress": "node tests/stress.mjs",
+    "test:evm": "node tests/qa-evm.cjs",
+    "test:camera": "node tests/camera.cjs",
+    "test:online": "node tests/online.cjs",
+    "test:station": "node tests/prueba-proyector.cjs",
+    "test:firebase": "node tests/firebase.mjs",
+    "qa": "node scripts/qa.mjs",
+    "start": "node scripts/serve.mjs",
+    "test:web": "node tests/web.cjs",
+    "offline": "node scripts/offline.mjs"
+  },
+  "dependencies": {
+    "@ethereumjs/util": "9.1.0",
+    "@ethereumjs/vm": "8.1.1",
+    "@openzeppelin/contracts": "5.2.0",
+    "buffer": "6.0.3",
+    "esbuild": "0.25.12",
+    "ethers": "6.16.0",
+    "events": "3.3.0",
+    "process": "0.11.10",
+    "solc": "0.8.24",
+    "stream-browserify": "3.0.0",
+    "util": "0.12.5"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

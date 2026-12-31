@@ -1,0 +1,92 @@
+{
+  "metodo": "DOM y Canvas 2D locales con Playwright y Chrome sin conexión. Se seleccionan piezas mediante los botones reales del editor.",
+  "chrome": "160.0.8195.45",
+  "fuentes": [
+    {
+      "archivo": "art.js",
+      "sha256": "3a4f41c89c236761adce57685a82c59a1f2e7da36eb8bd25c27775faeb304e8f"
+    },
+    {
+      "archivo": "edit.js",
+      "sha256": "541bc8bbfac552f6fc067ebe1361e93d83b23560bb8b8dd866cbbf56fee88a38"
+    }
+  ],
+  "limites": [
+    "Un solo estilo (Original), un instante de animación y un apodo de prueba. Se verifica la conservación de Brisa en los datos. El dibujo de prueba se renderiza sin mascota.",
+    "La huella compara los píxeles RGBA en un lienzo de 112 × 116. No mide calidad artística ni legibilidad y podría tener colisiones.",
+    "Los conteos de pin, cambios de cuerpo y reapertura del editor corresponden a muestras. No evalúa Firebase, conexiones simultáneas ni equipos físicos."
+  ],
+  "categorias": [
+    {
+      "nombre": "Gorro",
+      "opciones": 5
+    },
+    {
+      "nombre": "Pelo",
+      "opciones": 5
+    },
+    {
+      "nombre": "Cara",
+      "opciones": 5
+    },
+    {
+      "nombre": "Ojos",
+      "opciones": 5
+    },
+    {
+      "nombre": "Ropa",
+      "opciones": 5
+    }
+  ],
+  "porCuerpo": 3125,
+  "cuerpos": [
+    {
+      "cuerpo": "Atri Kid",
+      "codigos": 3125,
+      "huellas": 3125
+    },
+    {
+      "cuerpo": "Pü",
+      "codigos": 3125,
+      "huellas": 3125
+    },
+    {
+      "cuerpo": "Byte",
+      "codigos": 3125,
+      "huellas": 3125
+    },
+    {
+      "cuerpo": "Nori",
+      "codigos": 3125,
+      "huellas": 3125
+    },
+    {
+      "cuerpo": "Mochi",
+      "codigos": 3125,
+      "huellas": 3125
+    },
+    {
+      "cuerpo": "Marea",
+      "codigos": 3125,
+      "huellas": 3125
+    }
+  ],
+  "configuraciones": 18750,
+  "erroresEstado": 0,
+  "dibujosVacios": 0,
+  "dibujosEnBorde": 0,
+  "pixelesOpacosMin": 5155,
+  "pixelesOpacosMax": 6203,
+  "cambiosCuerpo": 60,
+  "cambiosConError": 0,
+  "muestrasPin": 150,
+  "pinSinCambio": 0,
+  "recargasEditor": 54,
+  "recargasConError": 0,
+  "paresCuerpoCodigo": 18750,
+  "huellasDeDibujo": 18750,
+  "ejemplos": [],
+  "duracionMs": 11773,
+  "erroresPagina": [],
+  "aprobado": true
+}

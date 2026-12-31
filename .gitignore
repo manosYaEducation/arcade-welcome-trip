@@ -1,2 +1,12 @@
 .vercel
 .env*
+node_modules/
+.pnpm-store/
+.cache/
+artifacts/
+*.log
+*.local
+public/js/
+public/evm.js
+public/evm.js.LEGAL.txt
+public/evm-LICENSES.txt

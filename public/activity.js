@@ -9,7 +9,7 @@
  function refresh(){
  const ranked=[];
  for(const p of known.values()){
- if(p!==active&&(p.away||Date.now()-p.last>idle)){
+ if(p!==active&&(p.away||(!window.wtPlayers?.includes(p)&&Date.now()-p.last>idle))){
  p.away=true;
  const slot=crowd.findIndex(a=>a.p===p);
  if(slot!==-1)crowd.splice(slot,1);

@@ -1,0 +1,135 @@
+{
+  "passed": 26,
+  "rows": [
+    {
+      "name": "Creación requiere sesión",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Crear invitación",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Origen inmutable",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Registrar anfitrión",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Privacidad de participantes",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Un rol por persona",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Reservar segundo lugar",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Tercer cupo bloqueado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Participación del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Ambos jugadores visibles",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Invitado ve ambos controles",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Control propio",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Control ajeno",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Campos fuera de contrato",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Rango de personaje",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Estado de ronda",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Lectura del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "El invitado no fija el resultado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Estado privado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Fase desconocida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Límite de tamaño",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Invitado no elimina sala",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Salida del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Enlace ocupado tras salir",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre de sala",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "El enlace cerrado no admite uso",
+      "permitted": false,
+      "status": 401
+    }
+  ]
+}

@@ -28,6 +28,12 @@
    doc.head.append(style);
    const origin=document.querySelector('.station'),view=origin.cloneNode(true);
    doc.body.append(view);
+   const board=doc.createElement('canvas');
+   board.width=960;board.height=540;board.hidden=true;
+   board.style.cssText='position:fixed;inset:0;z-index:10;width:100%;height:100%;object-fit:contain;background:#110e21;image-rendering:pixelated';
+   doc.body.append(board);
+   const launchStyle=doc.createElement('style');
+   launchStyle.textContent='#wtLaunch{display:none!important}';doc.head.append(launchStyle);
    const pairs=[];
    function map(a,b){
      pairs.push([a,b]);
@@ -45,6 +51,9 @@
      if(win.closed||child!==win||win.document!==doc)return;
      frame=requestAnimationFrame(sync);
      if(now-last<32)return;last=now;
+     const live=window.WelcomeArcade?.publicBoard();
+     board.hidden=!live;
+     if(live){paint(live,board);return}
      for(const [a,b] of pairs){
        if(a.tagName==='CANVAS')paint(a,b);
        else if(!a.children.length&&b.textContent!==a.textContent)b.textContent=a.textContent;
