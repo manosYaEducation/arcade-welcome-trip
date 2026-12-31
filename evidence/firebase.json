@@ -1,5 +1,5 @@
 {
-  "passed": 26,
+  "passed": 54,
   "rows": [
     {
       "name": "Creación requiere sesión",
@@ -128,6 +128,146 @@
     },
     {
       "name": "El enlace cerrado no admite uso",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo sin sesión",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo con fecha arbitraria",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo temporal creado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Vuelo sin invitado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se puede ocupar el propio enlace",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Formato del código",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se admite un correo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo solicitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No entra un tercero",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se exponen los participantes",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Código solo para origen",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Código privado frente a terceros",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "El invitado no se autoriza",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo saldo unitario",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo edición conocida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se publica el apodo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se admite una fecha enviada por cliente",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin comprobante anticipado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Origen habilita una sesión",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No se edita el resultado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Lectura en destino",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Lectura de terceros rechazada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo el invitado confirma",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Entrega confirmada",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Repetición rechazada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Invitado no elimina el vuelo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre de vuelo",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Enlace de vuelo cerrado",
       "permitted": false,
       "status": 401
     }

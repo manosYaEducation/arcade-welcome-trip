@@ -14,14 +14,14 @@ async function sign(op,token){
 }
 async function check(name,who,path,method,data,permitted) {
   const auth=who===null?'':'?auth='+encodeURIComponent(users[who].idToken);
-  const resp=await fetch(cfg.databaseURL+'/duos/'+key+(path?'/'+path:'')+'.json'+auth,{
+  const resp=await fetch(cfg.databaseURL+'/'+group+'/'+key+(path?'/'+path:'')+'.json'+auth,{
     method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(11000)
   });
   const value=await resp.json();
   assert(permitted?resp.ok:[401,403].includes(resp.status),name+' · HTTP '+resp.status);
   rows.push({name,permitted,status:resp.status});return value;
 }
-let created=false;
+let created=false,group='duos';
 try{
   for(let i=0;i<3;i++)users.push(await sign('signUp'));
   const [a,b,c]=users.map(u=>u.localId),seat={k:1,l:10240,o:2,t,up:false,ready:0,seen:true};
@@ -52,6 +52,36 @@ try{
   await check('Enlace ocupado tras salir',2,'guest','PUT',c,false);
   await check('Cierre de sala',0,'','DELETE',undefined,true);created=false;
   await check('El enlace cerrado no admite uso',1,'guest','PUT',b,false);
+  group='flights';
+  const pass={k:1,o:2,l:14321,t,trail:true,edition:1,balance:1};
+  await check('Vuelo sin sesión',null,'meta','PUT',{host:a,born:t},false);
+  await check('Vuelo con fecha arbitraria',0,'meta','PUT',{host:a,born:12},false);
+  await check('Vuelo temporal creado',0,'meta','PUT',{host:a,born:t},true);created=true;
+  await check('Vuelo sin invitado',0,'pass','PUT',pass,false);
+  await check('No se puede ocupar el propio enlace',0,'guest','PUT',{uid:a,code:1600},false);
+  await check('Formato del código',1,'guest','PUT',{uid:b,code:11},false);
+  await check('No se admite un correo',1,'guest','PUT',{uid:b,code:2400,email:'prueba'},false);
+  await check('Vuelo solicitado',1,'guest','PUT',{uid:b,code:2400},true);
+  await check('No entra un tercero',2,'guest','PUT',{uid:c,code:1600},false);
+  await check('No se exponen los participantes',0,'guest','GET',undefined,false);
+  await check('Código solo para origen',0,'guest/code','GET',undefined,true);
+  await check('Código privado frente a terceros',2,'guest/code','GET',undefined,false);
+  await check('El invitado no se autoriza',1,'pass','PUT',pass,false);
+  await check('Solo saldo unitario',0,'pass','PUT',{...pass,balance:2},false);
+  await check('Solo edición conocida',0,'pass','PUT',{...pass,edition:0},false);
+  await check('No se publica el apodo',0,'pass','PUT',{...pass,name:'Visita'},false);
+  await check('No se admite una fecha enviada por cliente',0,'pass','PUT',{...pass,t:88},false);
+  await check('Sin comprobante anticipado',1,'received','PUT',true,false);
+  await check('Origen habilita una sesión',0,'pass','PUT',pass,true);
+  await check('No se edita el resultado',0,'pass','PUT',pass,false);
+  await check('Lectura en destino',1,'pass','GET',undefined,true);
+  await check('Lectura de terceros rechazada',2,'pass','GET',undefined,false);
+  await check('Solo el invitado confirma',0,'received','PUT',true,false);
+  await check('Entrega confirmada',1,'received','PUT',true,true);
+  await check('Repetición rechazada',1,'received','PUT',true,false);
+  await check('Invitado no elimina el vuelo',1,'','DELETE',undefined,false);
+  await check('Cierre de vuelo',0,'','DELETE',undefined,true);created=false;
+  await check('Enlace de vuelo cerrado',2,'guest','PUT',{uid:c,code:3400},false);
 }finally{
   if(created)await check('Limpieza de ensayo',0,'','DELETE',undefined,true);
   await Promise.all(users.map(u=>sign('delete',u.idToken)));

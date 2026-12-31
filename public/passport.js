@@ -1,6 +1,7 @@
 (()=>{
 let activeCode='',closed=[],stalls=[],claimed=[],touch=Date.now(),sent=0,hidden=0;
 const pending=new URLSearchParams(location.search).get('stall');
+const route=document.createElement('p');route.id='coastRoute';route.setAttribute('role','status');$('album').after(route);
 function status(s){text('offer',s)}
 function show(id){
  $('shopCode').value=id;const shop=stalls.find(o=>o.id===id);
@@ -9,6 +10,9 @@ function show(id){
 window.showStall=show;
 function draw(){
  window.WTMural?.setStalls(stalls.filter(s=>claimed.includes(s.id)));
+ const distinct=new Set(claimed).size;
+ if(distinct>=2)save('coast-trail',true);
+ route.textContent='Ruta de la costa · '+Math.min(2,distinct)+'/2 · '+(distinct>=2?'¡Estela de mar lista en Vuelo de Brisa!':distinct?'Suma un puesto distinto para ganar la Estela de mar.':'Junta dos sellos distintos y vuela con una estela turquesa.');
  text('album','★ '+claimed.length+(claimed.length===1?' sello · ':' sellos · ')+(10*claimed.length)+' pts de colección');
  const box=$('shops');box.replaceChildren();
  for(const shop of stalls){

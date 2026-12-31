@@ -103,7 +103,14 @@ export function duoScene(c,s,players,t,{demo=false,visible=null,calibrate=false,
 export function flightScene(c,s,player,kind,t,demo=false){
   c.save();coast(c,t,{day:true,move:true,piers:false});
   const x=demo?337:185,y=demo?268+sin(t*2)*28:s.y,z=demo?2:1;
-  for(let i=0;i<7;i++){
+  if(player.trail){
+    for(let i=20;i>=0;i--){
+      const a=i/20,px=x-(34+i*7)*z,py=y+z*(17+sin(a*5+t*5)*(5+10*a));
+      rect(c,px,py,9*z,(11-7*a)*z,'#194b84');
+      rect(c,px,py-3*z,9*z,(10-7*a)*z,i%4?mint:white);
+      if(i%6===2)sprite(c,'spark',px,py-12*z+sin(i+t*4)*5,1.4*z);
+    }
+  }else for(let i=0;i<7;i++){
     const px=x-(60+((i*22+t*65)%140))*z;
     rect(c,px,y+z*(10+sin(i*20+t*3)*18),16*z,4*z,i%3?white:gold);
   }

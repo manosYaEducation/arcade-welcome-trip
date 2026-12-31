@@ -43,7 +43,7 @@ lab(async({base,browser})=>{
     p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('GL version'))console.log('Aviso',m.text().slice(0,120))});
     if(kind==='synthetic')await p.route('**/vision/vision.bin',r=>r.fulfill({status:200,contentType:'application/octet-stream',body:gzipSync(mockDetector)}));
     if(kind==='offline')await p.context().setOffline(true);
-    const link=kind==='offline'?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.0.html')).href:base+'/arcade.html';
+    const link=kind==='offline'?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.2.html')).href:base+'/arcade.html';
     await p.goto(link);
     assert.equal(await p.evaluate(()=>window.cameraRequests),0);
     await p.click('#wt-camera');

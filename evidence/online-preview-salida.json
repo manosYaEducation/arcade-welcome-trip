@@ -1,0 +1,15 @@
+{
+  "target": "preview",
+  "connected": 2,
+  "thirdDenied": true,
+  "oneLeft": true,
+  "elapsed": 54,
+  "moves": 18,
+  "score": "610",
+  "beams": 8,
+  "pairedResult": false,
+  "claimedBoth": false,
+  "framesWithGameData": 53,
+  "observedBytes": 8958,
+  "privateMarkersFound": 0
+}

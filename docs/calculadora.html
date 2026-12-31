@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Feria a escala · Welcome Trip 1.2</title>
+<style>
+@font-face{font-family:Londrina;src:url(../public/fonts/londrina.woff2)}
+@font-face{font-family:Space;src:url(../public/fonts/space.woff2)}
+:root{color-scheme:dark;--surface:#19142f;--panel:#241e40;--line:#4b4266;--help:#cdc6e4;--white:#fff9e7;--mint:#58e5cd;--sun:#ffd964;--rose:#ff999e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--white);font:16px/1.45 Arial,sans-serif}
+main{max-width:1170px;margin:auto;padding:22px 28px 38px}
+header,section,.summary,footer,.presets,.item{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between;font:13px Space,monospace;color:var(--mint);padding-bottom:20px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:transparent;font-weight:bold}
+button:hover{border-color:var(--mint)}
+button[aria-pressed=true]{background:var(--sun);border-color:transparent;color:var(--surface)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+h1,h2,h3,p,figure,dl,dt,dd{margin:0}
+h1,h2,h3{font-family:Londrina,Arial,sans-serif;font-weight:400;line-height:1}
+h1{font-size:clamp(42px,5vw,68px);letter-spacing:.01em}
+h2{font-size:34px}
+h3{font-size:28px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.hero img{display:block;width:100%;border-radius:16px;image-rendering:pixelated}
+.hero p{max-width:51ch;margin-top:14px;color:var(--help);font-size:17px}
+.presets{gap:8px;flex-wrap:wrap;margin-top:22px}
+.presets button{font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 16px}
+.summary div,article{background:var(--panel);border-radius:16px;padding:20px;min-width:0}
+.summary small,summary,.eyebrow{font:13px Space,monospace;color:var(--help)}
+.summary small{display:block}
+.summary b{display:block;color:var(--mint);font:400 clamp(30px,4vw,46px)/1.08 Londrina,Arial,sans-serif;margin:6px 0;overflow-wrap:anywhere}
+.summary div:nth-child(2) b{color:var(--sun)}
+.summary b[data-warning=true],.negative{color:var(--rose)}
+.summary span,.note,footer{font-size:14px;color:var(--help)}
+.summary b[data-warn=true]{color:var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:22px 0}
+label{display:flex;flex-direction:column;justify-content:space-between;gap:7px;font-size:15px}
+input{min-width:0;width:100%;border-radius:8px;border:1px solid var(--line);padding:8px 10px;background:var(--surface);font:16px Space,monospace;font-variant-numeric:tabular-nums}
+input:invalid{border-color:var(--rose)}
+.item{justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.item dd{font:15px Space,monospace;color:var(--mint)}
+.item dd.negative{color:var(--rose)}
+.eyebrow{display:block;margin:0 0 10px;color:var(--sun)}
+.note{margin-top:12px}
+.meter{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 10px}
+.meter span{font:14px Space,monospace}
+.track{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--mint)}
+.fill[data-warn=true]{background:var(--rose)}
+#decision{margin:12px 0 18px;font-weight:bold}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;color:var(--sun)}
+details p{color:var(--help);font-size:14px;margin:10px 0}
+a{color:var(--mint);text-underline-offset:3px}
+footer{gap:10px 18px;flex-wrap:wrap;margin-top:18px}
+#alert{padding:12px 0;color:var(--rose);font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:860px){.hero{grid-template-columns:1fr 1fr;gap:16px}.grid{grid-template-columns:1fr}.summary{gap:10px}.summary div{padding:15px}.hero p{font-size:15px}.presets button{padding:9px}}
+@media(max-width:680px){main{padding:14px}.hero{display:flex;flex-direction:column;align-items:stretch}.hero img{max-height:190px;object-fit:cover;object-position:50% 63%}.summary{grid-template-columns:1fr;margin:14px 0}.summary div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}.summary span{grid-column:1/-1}.summary b{font-size:30px;margin:0}article{padding:16px}button{min-height:44px}header{font-size:12px}.fields{gap:14px 10px}label{font-size:14px}.item{font-size:15px}.item dd{font-size:14px}}
+@media(max-width:365px){.summary div,.fields{grid-template-columns:1fr}.summary b{overflow-wrap:normal}.summary span{font-size:13px}header{gap:4px}}
+@media print{*{color:#181327!important;background:white!important}main{padding:0}.presets,button,footer,.track,.hero img{display:none}.hero{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary div,article{border:1px solid #bbb;padding:10px}.item,label,.item dd,.note,.hero p{font-size:11px}.fields{gap:8px;margin:9px 0}.item{padding:4px 0}input{font-size:12px;padding:3px}h1{font-size:38px}h2{font-size:24px}.summary b{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>ALPHA ARCADE / WELCOME TRIP 1.2</span><button id="print" type="button">Imprimir</button></header>
+<section class="hero">
+<div><h1>¿Cuánto cuesta abrir la feria?</h1>
+<p>Prueba cuánto cobrar por una jornada y cuántas personas podrían jugar. Los valores son supuestos en pesos chilenos, antes de impuestos y sin aportes del grant.</p>
+<div class="presets" aria-label="Escenarios de referencia"><button data-key="pilot">Piloto de 50</button><button data-key="fair" aria-pressed="true">Feria de 500</button><button data-key="peak">Hora punta ×6</button></div></div>
+<img src="plaza.png" alt="Plaza de Welcome Trip con pudúes, robots y sus mascotas en una feria al atardecer">
+</section>
+<div id="alert" role="alert" hidden>Revisa los campos marcados antes de usar los resultados.</div>
+<section aria-label="Resultados estimados" class="summary" aria-live="polite">
+<div><small>Resultado mensual</small><b id="net"></b><span id="netNote"></span></div>
+<div><small>Equilibrio mensual</small><b id="break"></b><span id="breakNote"></span></div>
+<div><small>Conexiones en punta</small><b id="peak"></b><span id="peakNote"></span></div>
+</section>
+<section class="grid" aria-label="Supuestos y resultados">
+<article>
+<span class="eyebrow">01 / NEGOCIO</span><h2>La cotización</h2>
+<div class="fields">
+<label>Precio por jornada ($)<input id="price" type="number" min="0" max="100000000" value="350000" required></label>
+<label>Costo por jornada ($)<input id="cost" type="number" min="0" max="100000000" value="220000" required></label>
+<label>Gastos fijos del mes ($)<input id="fixed" type="number" min="0" max="100000000" value="260000" required></label>
+<label>Jornadas en el mes<input id="days" type="number" min="1" max="31" value="3" required></label>
+<label>Visitas por jornada<input id="visits" type="number" min="1" max="100000" value="500" required></label>
+<label>Visitan dos puestos (%)<input id="route" type="number" min="0" max="100" value="30" required></label>
+</div>
+<dl>
+<div class="item"><dt>Ventas mensuales</dt><dd id="revenue"></dd></div>
+<div class="item"><dt>Costos mensuales totales</dt><dd id="monthly"></dd></div>
+<div class="item"><dt>Aporte por jornada</dt><dd id="margin"></dd></div>
+<div class="item"><dt>Precio mínimo por jornada</dt><dd id="minimum"></dd></div>
+<div class="item"><dt>Valor por visita</dt><dd id="perVisit"></dd></div>
+<div class="item"><dt>Rutas completas por jornada</dt><dd id="routes"></dd></div>
+<div class="item"><dt>Valor por ruta completa</dt><dd id="perRoute"></dd></div>
+</dl>
+<p class="note">El precio mínimo cubre el costo por jornada y su parte del gasto fijo. Los valores por visita y por ruta se calculan desde lo que paga el organizador.</p>
+</article>
+<article>
+<span class="eyebrow">02 / OPERACIÓN</span><h2>La hora de más público</h2>
+<div class="fields">
+<label>Horas por jornada<input id="hours" type="number" min="1" max="24" step="0.5" value="5" required></label>
+<label>Minutos por conexión<input id="minutes" type="number" min="1" max="1440" value="10" required></label>
+<label>Punta sobre el promedio (×)<input id="factor" type="number" min="1" max="40" step=".5" value="4" required></label>
+<label>Duplas remotas extra<input id="duos" type="number" min="0" max="5000" value="10" required></label>
+<label>Estaciones presenciales<input id="stations" type="number" min="1" max="500" value="1" required></label>
+<label>Segundos por dupla<input id="seconds" type="number" min="45" max="600" value="60" required></label>
+</div>
+<div class="meter"><h3>Firebase Spark</h3><span id="limit"></span></div>
+<div class="track"><div class="fill" id="bar"></div></div>
+<p id="decision"></p>
+<dl>
+<div class="item"><dt>Pases conectados en promedio</dt><dd id="avg"></dd></div>
+<div class="item"><dt>Registros básicos por jornada</dt><dd id="stored"></dd></div>
+<div class="item"><dt>Cupos presenciales por jornada</dt><dd id="capacity"></dd></div>
+</dl>
+<p class="note" id="queue"></p>
+</article>
+</section>
+<details><summary>Supuestos, límites y cómo leer las cifras</summary>
+<p>El cálculo parte de una feria que aporta pantalla. Cada jornada incluye $110.000 de trabajo, $35.000 de traslado, $45.000 de equipos y $30.000 de materiales y soporte. Se suponen $260.000 de gastos fijos mensuales y ningún patrocinio. Ajusta el costo cuando agregues estaciones. El escenario de 50 es una jornada a la misma tarifa, con una dupla remota.</p>
+<p>Los visitantes llegan a lo largo del día. El promedio usa el tiempo conectado de cada pase. La punta multiplica ese promedio antes de redondearlo y se limita al número de visitantes. Cada estación suma una conexión y cada dupla remota suma dos al mantener los pases abiertos. Las conexiones extra son un supuesto conservador.</p>
+<p>Se estiman 4 kB de registros por pase, sin archivos multimedia, índices, tráfico ni protocolo. Firebase Realtime Database en Spark contempla 1 GB almacenado, 10 GB de descarga mensual y 100 conexiones simultáneas por base. Firebase Authentication publica 100 cuentas nuevas por hora por IP. Algunos operadores móviles agrupan IP. Mide estos límites en terreno. La capacidad del juego supone 80 % de tiempo útil y dos personas por turno, con recambio incluido.</p>
+<p>Si agregas Privy, calcula aparte los usuarios activos mensuales que realmente soliciten una billetera. La demo actual funciona sin ella. Verifica los planes y las condiciones de uso comercial antes de cotizar. Este ejercicio no registra asistentes ni modifica la aplicación.</p></details>
+<footer><span>Referencias</span><a href="https://firebase.google.com/docs/database/usage/limits" target="_blank" rel="noreferrer">Conexiones</a><a href="https://firebase.google.com/pricing" target="_blank" rel="noreferrer">Firebase</a><a href="https://firebase.google.com/docs/auth/limits" target="_blank" rel="noreferrer">Autenticación</a><a href="https://www.privy.io/pricing" target="_blank" rel="noreferrer">Privy</a></footer>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id), inputs=[...document.querySelectorAll('input')], presets=[...document.querySelectorAll('[data-key]')];
+const base=Object.fromEntries(inputs.map(i=>[i.id,i.valueAsNumber]));
+const fmt=new Intl.NumberFormat('es-CL',{maximumFractionDigits:2});
+const money=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
+const num=n=>fmt.format(n), clp=n=>(n<0?'-':'')+money.format(Math.abs(n));
+const put=(id,v)=>{get(id).textContent=v};
+function recalc(){
+  const val=Object.fromEntries(inputs.map(i=>[i.id,i.valueAsNumber]));
+  const {price,cost,fixed,days,visits,route,hours,minutes,factor,duos,stations,seconds}=val;
+  get('minutes').max=String(Number.isFinite(hours)&&hours>0?hours*60:1440);
+  const invalid=inputs.some(i=>!i.validity.valid);
+  get('alert').hidden=!invalid;
+  if(invalid){
+    document.querySelectorAll('dd,.summary b,.summary span,#decision,#queue,#limit').forEach(el=>el.textContent='—');
+    get('bar').style.width='0%';
+    return;
+  }
+  const margin=price-cost, net=margin*days-fixed, rounds=Math.floor(hours*3600*.8/seconds), visitors=visits*minutes/(60*hours);
+  const peak=Math.ceil(Math.min(visits,visitors*factor))+stations+2*duos;
+  const capacity=2*rounds*stations, routes=Math.round(route*visits/100), needed=Math.ceil(fixed/margin);
+  put('net',clp(net));get('net').dataset.warn=String(net<0);
+  put('netNote',net<0?'Pérdida estimada antes de impuestos':net===0?'Se cubren los costos del mes':'Excedente antes de impuestos');
+  put('break',margin<0?'Inviable':fixed===0?'Sin fijos':margin===0?'Inviable':num(needed)+(needed===1?' jornada':' jornadas'));
+  put('breakNote',margin<0?'Cada jornada genera una pérdida':fixed===0?'Los costos fijos están en cero':margin===0?'El precio solo cubre el costo diario':needed>31?'Supera un mes de 31 jornadas':'Para cubrir los gastos fijos');
+  put('peak',num(peak)+' / 100');get('peak').dataset.warn=String(peak>=100);
+  put('peakNote',peak>100?'Sobre el límite de Spark':peak===100?'Sin conexiones disponibles':'Conexiones simultáneas estimadas');
+  put('revenue',clp(price*days));put('monthly',clp(days*cost+fixed));put('minimum',clp(cost+Math.ceil(fixed/days)));
+  put('margin',clp(margin));get('margin').classList.toggle('negative',margin<0);
+  put('perVisit',clp(price/visits));put('routes',num(routes));put('perRoute',routes?clp(price/routes):'Sin rutas');
+  put('limit',num(peak)+' % del límite');get('bar').style.width=Math.min(100,peak)+'%';get('bar').dataset.warn=String(peak>=100);
+  put('decision',peak>100?'Se excede el límite en '+num(peak-100)+'. Escalona el ingreso o revisa el plan.':peak===100?'Se alcanza el límite. Prueba con ingresos escalonados.':'Quedan '+num(100-peak)+' conexiones de margen en esta estimación.');
+  put('avg',num(Math.ceil(visitors)));put('stored',visits<250?num(visits*4)+' kB':num(visits*4/1000)+' MB');put('capacity',num(capacity));
+  put('queue',visits>capacity?'Si cada visita juega una vez, faltan '+num(visits-capacity)+' cupos. Considera '+num(Math.ceil(visits/(2*rounds)))+' estaciones en total o deriva parte de las duplas al juego remoto.':'Hay cupos para una ronda por visita con 80 % de tiempo útil. Aun así, puede haber filas en hora punta.');
+}
+presets.forEach(b=>b.addEventListener('click',()=>{
+  const cfg={...base,...(b.dataset.key==='pilot'?{visits:50,days:1,duos:1}:b.dataset.key==='peak'?{factor:6}:{})};
+  inputs.forEach(i=>i.value=cfg[i.id]);presets.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));recalc();
+}));
+inputs.forEach(i=>i.addEventListener('input',()=>{presets.forEach(x=>x.setAttribute('aria-pressed','false'));recalc()}));
+get('print').addEventListener('click',()=>window.print());recalc();
+</script>
+</body></html>

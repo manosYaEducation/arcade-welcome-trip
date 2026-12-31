@@ -4,7 +4,7 @@ const steps=[
   ['scripts/build.mjs'],['scripts/offline.mjs'],
   ['--test','--test-reporter=spec','--test-isolation=none','tests/*.test.mjs'],
   ...['stress.mjs','qa-mural.cjs','qa-evm.cjs','qa-editor.cjs','simulator.cjs','camera.cjs',
-    'web.cjs','prueba-proyector.cjs'].map(name=>['tests/'+name])
+    'web.cjs','prueba-proyector.cjs','report.cjs'].map(name=>['tests/'+name])
 ];
 const report=[];
 for(const args of steps){

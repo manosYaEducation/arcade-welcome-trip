@@ -1,7 +1,7 @@
 {
   "seed": "serie-120-v1",
   "archivo": "../database.rules.json",
-  "sha256": "9692cfdf0c6551cd60de4225f7b4c34b727ac02c27d0609524fd8e2ab77d3a90",
+  "sha256": "5a9bd33bb134d59fb61c31edb909ee0b9a107be439ce7ea13360c6cf9a05a990",
   "escenarios": 120,
   "metodo": "Evaluación local de las expresiones actuales sobre instantáneas sintéticas. Sin red ni usuarios reales.",
   "alcance": "No ejecuta el motor de Firebase, ni mide concurrencia, rendimiento, disponibilidad, navegador o despliegue. Las expresiones regulares usan JavaScript.",

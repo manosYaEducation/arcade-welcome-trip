@@ -8,6 +8,7 @@ import {duoScene,flightScene,passportCover,cazaCover} from '../art/scenes.js';
 import {runGame,audioOn} from './play.js';
 import {parseInvite,asPlayer,TTL} from '../online/protocol.js';
 import {Room} from '../online/room.js';
+import {FlightLink,parseFlight} from '../online/flight-link.js';
 
 const embedded=!document.getElementById('wtDock');
 const el=id=>document.getElementById('wt-'+id);
@@ -27,7 +28,7 @@ function safeProfile(v,k){
   const base=heroBase(k),num=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
   if(!v||!num(v.kind,5))return base;
   const name=typeof v.name==='string'&&/^[\p{L}\p{N}][\p{L}\p{N} -]{0,17}$/u.test(v.name)?v.name:base.name;
-  return {kind:v.kind,outfit:num(v.outfit,3)?v.outfit:0,name,
+  return {kind:v.kind,outfit:num(v.outfit,3)?v.outfit:0,name,trail:v.trail===true||new Set(Array.isArray(v.items)?v.items:[]).size>=2,
     lookCode:/^[0-4]{1,5}$/.test(String(v.lookCode))?Number(v.lookCode):0,pet:v.pet===-1||num(v.pet,5)?v.pet:-1,hat:v.hat===true};
 }
 function heroBase(k){return {kind:k,name:['Atri Kid','Pü','Byte','Nori','Mochi','Marea'][k],pet:k,outfit:0,lookCode:0,hat:false}}
@@ -42,6 +43,7 @@ const ledger=new LedgerClient();
 let profiles,passes,pilot='A',game='duo',epoch=0,proof=null,lastClaim=null,adapter=null;
 let running,shown=!embedded,phase='home',sound=false,preview=freshDuo(),flight=freshFlight();
 let room=null,mode='keys',saveWorks=true,editSeat='A',lastResult=null;
+let transfer=null,visitor=null;
 const stationMemory=new Map();
 const actor=()=>profiles[pilot];
 const pass=()=>passes[pilot];
@@ -56,6 +58,7 @@ function restore(options={}){
   for(const [i,k] of IDS.entries()){
     const who=options.players?.[i]||old.avatars?.[k]||(i===0&&load('me',null))||heroBase(i+1);
     profiles[k]=safeProfile(who,i+1);
+    if(!options.station&&i===0&&load('coast-trail',false)===true)profiles[k].trail=true;
     passes[k]=readPass(options.station?stationMemory.get(who.id):old.passes?.[k]);
     if(options.station&&who.id)stationMemory.set(who.id,passes[k]);
     const best=options.station?who.best:i===0&&options.phone?options.best:0;
@@ -108,7 +111,7 @@ function chooseAvatar(id){
   document.getElementById('wtEditClose').onclick=()=>dialog.close();
   document.getElementById('wtSave').onclick=()=>{
     const p=edit();if(!p)return;
-    profiles[editSeat]=safeProfile(p,1);persist();dialog.close();home();
+    profiles[editSeat]=safeProfile({...p,trail:profiles[editSeat].trail},1);persist();dialog.close();home();
   };
   dialog.showModal();
 }
@@ -121,6 +124,7 @@ function cover(h='',sub=''){
 function endRoom(){
   const old=room;room=null;
   if(old)old.close();
+  endTransfer();visitor=null;
 }
 function zoom(value){
   dock.classList.toggle('wt-zoom',value);
@@ -179,7 +183,7 @@ function home(key=game,msg=''){
     ledger.read(passes,pilot).then(value=>{
       if(ticket!==epoch)return;proof=value;
       write('kind',verified()?'Brisa · Lista para volar':'Rotor · Dron de inicio');
-      write('check','Pase '+pilot+' · balanceOf = '+value.balance+(pass().closed?' · Feria cerrada':'')+' · EVM local');
+      write('check','Pase '+pilot+' · balanceOf = '+value.balance+(pass().closed?' · Feria cerrada':'')+' · EVM local'+(actor().trail?' · Estela de mar activa':''));
       btn.disabled=false;
     }).catch(()=>{
       if(ticket!==epoch)return;
@@ -262,7 +266,7 @@ function start(input) {
   if(adapter.station&&seats.some(k=>adapter.players[IDS.indexOf(k)]?.away)){
     home('duo','Uno de los pases salió de la plaza. Elige otra persona.');return;
   }
-  const team=online?roomPair():duo?pair():[actor()];
+  const team=online?roomPair():duo?pair():[visitor||actor()];
   mode=input;
   const ticket=change('game');
   adapter.inGame?.(true,seats);
@@ -272,7 +276,7 @@ function start(input) {
     game==='caza'?'Arrastra el personaje o usa ← y →. Juntar 10 luces habilita el canje de Brisa.':'Arrastra el dedo, usa ↑ y ↓ o toca los botones.';
   const cameraHelp=online?'Muestra solo una mano a la altura del pecho. Levántala para subir y vuelve al pecho para bajar.':
     'Una persona por lado. Partan con una mano a la altura del pecho y súbanla cuando se ilumine su lado.';
-  panel.innerHTML=title(online?'EN LÍNEA · '+(room.host?'J1 IZQUIERDA':'J2 DERECHA'):input==='practice'?'PRÁCTICA CON GUÍA':selectedGame().tag.toUpperCase(),selectedGame().title)+
+  panel.innerHTML=title(visitor?'PASE INVITADO · UNA RONDA':online?'EN LÍNEA · '+(room.host?'J1 IZQUIERDA':'J2 DERECHA'):input==='practice'?'PRÁCTICA CON GUÍA':selectedGame().tag.toUpperCase(),selectedGame().title)+
     '<p id="wt-status" role="status"></p><p>'+(input==='camera'?cameraHelp:how)+'</p>'+
     (input==='camera'?button('manual','Usar botones','pad'):'')+
     button('exit','Salir de la partida','close')+explain('La cámara se apaga al salir. El turno se libera tras 20 s sin actividad.');
@@ -284,7 +288,7 @@ function start(input) {
   listen('exit',()=>stop('Saliste de la partida.'));
   listen('manual',()=>running?.manual?.());
   canvas.focus({preventScroll:true});
-  running=runGame({canvas,game,players:team,kind:petKind(proof,pilot),mode:input,room,
+  running=runGame({canvas,game,players:team,kind:visitor?5:petKind(proof,pilot),mode:input,room,
     pads:[el('left'),el('right')],report:msg=>write('status',msg),
     onManual:reason=>{
       mode='keys';el('manual').hidden=true;el('pads').hidden=false;
@@ -299,6 +303,13 @@ function start(input) {
     }});
 }
 function complete(result,seats){
+  if(visitor){
+    visitor=null;change('result');cover('¡Gracias por volar!',result.score+' PUNTOS');
+    panel.innerHTML=title('FIN DEL PASE INVITADO',result.score+' puntos')+
+      '<p>La invitación terminó. Tu propio pasaporte y tus récords siguen intactos.</p>'+
+      mainButton('return','Volver a mi arcade','back')+button('mine','Ver mi pasaporte','ticket');
+    listen('return',()=>home('duo'));listen('mine',()=>passport());return;
+  }
   if(game==='caza'&&result.score>=20)profiles[pilot].hat=true;
   for(const k of seats)award(passes[k],game,result);
   pilot=seats[0];
@@ -336,15 +347,19 @@ function passport(){
         'Junta 10 luces en Cazaluces o enciende el faro dos veces. Mientras tanto, puedes volar con Rotor.';
   panel.innerHTML=title('PASAPORTE · EXPERIMENTO LOCAL',state)+paintSeats(IDS)+
     '<p>'+msg+'</p><div class="wt-stats">'+row('Cazaluces',ps.best.caza)+row('Pásame la luz',ps.best.duo)+row('Vuelo de Brisa',ps.best.vuelo)+
-    (ps.flights?row('Vuelos con Brisa',ps.flights):'')+'</div>'+action+
+    (ps.flights?row('Vuelos con Brisa',ps.flights):'')+(actor().trail?row('Ruta de la costa','Estela de mar ✓'):'')+'</div>'+action+
+    (ps.issued&&linkable?button('sendFlight','Volar en otro equipo','chain'):'')+
+    (!embedded&&!actor().trail?button('route','Probar ruta de dos puestos','ticket','wt-link'):'')+
     '<details class="wt-proof"><summary>Cómo se verifica · EVM local</summary><p class="wt-note">Se ejecuta un contrato ERC‑1155 en este dispositivo con dos pases ficticios. Sin firma, dinero ni conexión a Fuji. Al recargar, se reconstruye desde este navegador.</p><code id="wt-proof"></code></details>'+
     '<div class="wt-actionsline">'+back()+button('reset','Reiniciar demo','','wt-link')+'</div>';
   bindSeats(id=>{pilot=id;passport()});
   listen('back',()=>home());listen('earn',()=>home('duo'));listen('fly',()=>home('vuelo'));
+  listen('sendFlight',()=>flightLink());listen('route',routeDemo);
   listen('closeFair',()=>{closeFair(ps);persist();passport()});
   listen('reset',()=>{
     if(!confirm('¿Reiniciar los dos pases de esta demo? Los datos de la plaza se conservan.'))return;
     clearLedger();passes={A:newPass(),B:newPass()};
+    if(!embedded)for(const k of IDS)profiles[k].trail=k==='A'&&load('coast-trail',false)===true;
     if(adapter.station)IDS.forEach((k,i)=>stationMemory.set(adapter.players[i].id,passes[k]));
     persist();passport();
   });
@@ -377,6 +392,110 @@ function passport(){
   });
 }
 
+function routeDemo(){
+  const visited=new Set();game='vuelo';change('invite');
+  const options=[['Arcilla de mar','Caracola de cobre'],['Colmena del bosque','Abeja de ámbar']];
+  function update(){
+    panel.innerHTML=title('ENSAYO LOCAL · '+visited.size+'/2 SELLOS','Ruta de la costa')+
+      '<p>'+(visited.size===2?'¡Ganaste la Estela de mar! Mira el rastro turquesa detrás de tu personaje.':'En una feria escaneas el QR de cada puesto. Aquí puedes ensayar con estos dos.')+'</p>'+
+      options.map(([name,item],i)=>button('stop'+i,(visited.has(i)?'✓ '+item:name),'ticket')).join('')+
+      (visited.size===2?mainButton('tryTrail','Ver mi estela en Vuelo'):'')+
+      explain('Este ensayo no registra visitas ni entrega descuentos.')+button('return','Volver al pasaporte','back','wt-link');
+    options.forEach((v,i)=>{
+      el('stop'+i).disabled=visited.has(i);
+      listen('stop'+i,()=>{
+        visited.add(i);
+        if(visited.size===2){actor().trail=true;persist()}
+        update();
+      });
+    });
+    listen('tryTrail',()=>home('vuelo'));listen('return',()=>passport());
+  }
+  update();
+}
+function endTransfer(){
+  const current=transfer;transfer=null;current?.close();
+}
+function flightInvitation(key){
+  game='vuelo';proof=null;change('invite');
+  panel.innerHTML=title('INVITACIÓN · DEMO LOCAL','Vuelo de Brisa')+
+    '<p>Usa a Brisa durante una partida. Confirma con la otra persona el código que verás al entrar.</p>'+
+    mainButton('request','Solicitar mi vuelo','chain')+
+    explain('Se abre una sesión anónima de Firebase. La invitación vence en dos minutos. Tu pasaporte no cambia.')+
+    button('decline','Volver al arcade','back','wt-link');
+  listen('request',()=>{history.replaceState(null,'',location.pathname);flightLink(key)});
+  listen('decline',()=>{history.replaceState(null,'',location.pathname);home('duo')});
+}
+function flightLink(key=''){
+  endRoom();game='vuelo';
+  const ticket=change('link'),host=!key,seat=pilot;
+  const cancel=()=>host?passport():home('vuelo');
+  const backBtn=button('cancelFlight','Cancelar','back','wt-link');
+  function set(html){
+    panel.innerHTML=html+backBtn;
+    listen('cancelFlight',cancel);
+  }
+  set(title('PASE TEMPORAL','Vuelo de Brisa')+'<p>Conectando…</p>');
+  function fail(){
+    if(ticket!==epoch)return;
+    endTransfer();
+    set(title('INVITACIÓN CERRADA','Vuelo no disponible')+
+      '<p>El enlace venció, ya fue usado o se perdió la conexión. Pide un enlace nuevo para reintentar.</p>');
+    write('cancelFlight',host?'Volver al pasaporte':'Volver a mi arcade');
+  }
+  const next=new FlightLink({key,notify:(e,v)=>{
+    if(ticket!==epoch||transfer!==next)return;
+    if(e==='failed'){fail();return}
+    if(e==='link'){
+      set(title('COMPARTE EN PRIVADO','Volar en otro equipo')+
+        '<canvas id="wt-flightQr" class="wt-qr" aria-label="QR para un vuelo de prueba"></canvas>'+
+        '<input id="wt-flightUrl" aria-label="Enlace para volar" readonly>'+
+        mainButton('copyFlight','Copiar enlace','copy')+
+        explain('Mantén esta pestaña abierta. Confirma el código para prestar a Brisa y tu apariencia por una partida. Tu nombre queda aquí.')+
+        '<small id="wt-counter">Vence en 120 s</small>');
+      window.drawQR(el('flightQr'),v);el('flightUrl').value=v;el('flightUrl').onclick=evt=>evt.target.select();
+      listen('copyFlight',async()=>{
+        try{await navigator.clipboard.writeText(v);write('copyFlight','¡Enlace copiado!')}
+        catch{el('flightUrl')?.select();message('Selecciona y copia el enlace.')}
+      });
+    }
+    if(e==='tick')write('counter','Vence en '+v+' s');
+    if(e==='compare'||e==='waiting'){
+      set(title('CÓDIGO DE VUELO','<span id="wt-flightCode">'+v+'</span>')+
+        '<p>'+(host?'¿Aparece el mismo código en el otro equipo? Confirma solo si coincide.':'Muéstrale este código a quien te invitó. Espera su confirmación.')+'</p>'+
+        (host?mainButton('confirmFlight','Coincide · Autorizar un vuelo','ticket'):'')+
+        explain('Se usa un pase simulado. Brisa sigue en el pasaporte de origen.')+(host?'<small id="wt-counter"></small>':''));
+      listen('confirmFlight',async()=>{
+        const btn=el('confirmFlight');btn.disabled=true;write('confirmFlight','Leyendo pase…');
+        try{
+          const fresh=await ledger.read(passes,seat);
+          if(transfer!==next||epoch!==ticket)return;
+          if(petKind(fresh,seat)!==5||!passes[seat].issued)throw Error('Sin saldo');
+          await next.send(profiles[seat]);write('confirmFlight','Esperando recepción…');
+        }catch{fail()}
+      });
+    }
+    if(e==='sent'){
+      endTransfer();
+      panel.innerHTML=title('ENTREGA CONFIRMADA','¡Todo listo!')+
+        '<p>El otro equipo recibió una partida con Brisa. Ya puedes cerrar esta pantalla.</p>'+
+        mainButton('sent','Volver al pasaporte','ticket')+
+        explain('La autorización fue temporal. No hubo transferencia de propiedad.');
+      listen('sent',()=>passport());
+    }
+    if(e==='admitted'){
+      endTransfer();visitor=v;
+      panel.innerHTML=title('PASE INVITADO · DEMO','¡Brisa llegó!')+
+        '<p>Juega una ronda con el personaje invitado. Arrastra el dedo para subir o bajar.</p>'+
+        mainButton('borrowed','Jugar un vuelo')+
+        explain('El equipo de origen consultó su simulación local. Tu equipo no recibió una mascota permanente.')+
+        button('cancelFlight','Salir','back','wt-link');
+      listen('borrowed',()=>start('keys'));listen('cancelFlight',()=>home('vuelo'));
+    }
+  }});
+  transfer=next;next.open();
+}
+
 function leave(){
   if(!shown)return;
   shown=false;epoch++;
@@ -390,12 +509,15 @@ function open(options={}){
   if(embedded)dock.showModal();
   const q=new URLSearchParams(location.search);
   const key=embedded?'':parseInvite(location.hash);
+  const flightKey=embedded?'':parseFlight(location.hash);
   const tab=options.tab||q.get('juego')||'duo';
   game=GAMES.includes(tab)?tab:'duo';
-  if(key&&linkable)invitationView(key);
+  if(flightKey&&linkable)flightInvitation(flightKey);
+  else if(key&&linkable)invitationView(key);
   else if(tab==='pase')passport();
   else home(game);
   if(!embedded&&!key&&location.hash.startsWith('#dupla='))message('El enlace está incompleto. Pide una nueva invitación.');
+  if(!embedded&&!flightKey&&location.hash.startsWith('#vuelo='))message('El enlace de vuelo está incompleto. Pide otra invitación.');
 }
 function thumbs(){
   for(const [index,d] of deck.entries()){
@@ -418,7 +540,7 @@ function attract(ms){
   const dt=Math.min(.1,(ms-frameAt)*.001),t=ms/1000;frameAt=ms;
   const b=el('bird'),g=b.getContext('2d');g.clearRect(0,0,78,64);companion(g,5,41,32,3,t*.55);
   if(phase==='pass')passportCover(c,actor(),verified()?5:2,t);
-  else if(game==='vuelo')flightScene(c,flight,actor(),verified()?5:2,t,true);
+  else if(game==='vuelo')flightScene(c,flight,visitor||actor(),visitor||verified()?5:2,t,true);
   else if(game==='caza')cazaCover(c,actor(),t);
   else{
     if(preview.finished)preview=freshDuo();
@@ -445,6 +567,18 @@ window.addEventListener('keydown',e=>{
   if(phase!=='home')home();else if(embedded)leave();
 });
 window.addEventListener('pagehide',leave);
+// En un navegador ya abierto, pegar otro enlace solo cambia el fragmento.
+window.addEventListener('hashchange',()=>{
+  if(embedded||!linkable||!location.hash)return;
+  const f=parseFlight(location.hash),d=parseInvite(location.hash);
+  if(!f&&!d)return;
+  if(running||room||transfer||document.getElementById('wtEdit')?.open){
+    message('Termina la actividad en curso y vuelve a abrir la invitación en una pestaña nueva.');return;
+  }
+  endRoom();
+  if(f)flightInvitation(f);
+  else{game='duo';invitationView(d)}
+});
 window.addEventListener('pageshow',evt=>{if(evt.persisted&&!embedded)open()});
 if(localOnly)write('location','Edición sin conexión');
 else if(embedded)write('location','Prueba en este equipo');

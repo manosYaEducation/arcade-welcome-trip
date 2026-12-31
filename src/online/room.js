@@ -1,10 +1,10 @@
 import {invitation,makeKey,publicLook,safePacket,pack,SIDES,TTL,SESSION,KEY} from './protocol.js';
 
 const SDK='https://www.gstatic.com/firebasejs/12.6.0/';
-const sdk=()=>Promise.all(['app','auth','database'].map(m=>import(SDK+'firebase-'+m+'.js')));
+export const sdk=()=>Promise.all(['app','auth','database'].map(m=>import(SDK+'firebase-'+m+'.js')));
 const failed=()=>Error('Se cerró la sala. Crea otra invitación para jugar.');
 const codeError=()=>Error('El enlace venció, ya tiene dos personas o la sala se cerró.');
-const deadline=(p,ms)=>new Promise((resolve,reject)=>{
+export const deadline=(p,ms)=>new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(Error('No se pudo abrir la sala. Revisa tu conexión a internet.')),ms);
   p.then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)});
 });

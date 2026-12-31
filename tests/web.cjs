@@ -50,7 +50,7 @@ lab(async({base,browser})=>{
     page.on('request',req=>{
       if(!req.url().startsWith(target)&&/^https?:/.test(req.url()))external.push(new URL(req.url()).hostname);
     });
-    const where=offline?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.0.html')).href:target+'/arcade.html';
+    const where=offline?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.2.html')).href:target+'/arcade.html';
     await page.goto(where);
     await tick(page,740);
     assert.equal(await page.locator('#wt-invite').count(),offline?0:1);

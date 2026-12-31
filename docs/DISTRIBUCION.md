@@ -6,7 +6,7 @@ La copia para ejecución directa es el archivo portátil creado por `pnpm offlin
 
 El prototipo de ideathon está en `legacy/ideathon-v1`. El prototipo local de la plaza se conserva en `legacy/plaza-local`. La versión anterior conectada a Firebase queda en `next/welcome-trip-v2`. La línea de publicación de esta etapa empieza en `release/welcome-trip-1.0`. El número comercial se reinició al establecer la nueva base jugable.
 
-Para abrir el respaldo de Git ejecuta `git clone -b release/welcome-trip-1.0 Welcome-Trip-1.0.bundle bienvenida`. Los archivos generados `public/js/arcade.js` y `public/evm.js` se reconstruyen desde fuentes y paquetes fijados.
+Para abrir el respaldo de Git ejecuta `git clone -b release/welcome-trip-1.2 Welcome-Trip-1.2.bundle bienvenida`. La etiqueta `welcome-trip-v1.2.0` fija esta entrega. La versión 1.0 conserva su propia rama y etiqueta. Los archivos generados `public/js/arcade.js` y `public/evm.js` se reconstruyen desde fuentes y paquetes fijados.
 
 ## Publicación web
 

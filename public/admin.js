@@ -68,6 +68,8 @@
   function stats(){
     const all=members(),here=all.filter(p=>!p.away);
     return {all,here,n:all.length,turns:waiting.filter(p=>!p.away&&p!==active).length,
+        first:all.filter(p=>p.items?.length).length,route:all.filter(p=>new Set(p.items||[]).size>=2).length,
+        pairs:window.wtPairs||0,
       stamps:all.reduce((n,p)=>n+(p.items?.length||0),0),games:all.reduce((n,p)=>n+(p.plays||0),0)};
   }
   function note(s){text('opsNote',s)}
@@ -211,6 +213,8 @@
     const s=stats();text('opsMode',mode+(room?' · '+room.code:''));
     $('adStats').replaceChildren(metric(s.n,'Pases'),metric(s.here.length,'Activos'),metric(s.games,'Partidas'),metric(s.stamps,'Sellos'));
     text('opsName',settings.name);text('opsGoal',lights+' de '+settings.goal+' luces · '+s.turns+' en fila · '+fairStalls().length+' puestos visibles');
+    if(!$('opsRoute')){const node=element('p','');node.id='opsRoute';$('opsGoal').after(node)}
+    text('opsRoute','Ruta de la costa · '+s.first+' con sello · '+s.route+' con dos puestos distintos ('+(s.n?Math.round(100*s.route/s.n)+' % del total':'sin pases')+') · '+s.pairs+' partidas entre dos visitantes aquí');
     $('opsMeter').max=settings.goal;$('opsMeter').value=lights;$('opsClose').disabled=!room;
     text('opsRoom',trial.local?'Ensayo sin conexión a Firebase. Se borra al recargar.':(room?'Sala '+room.code+' · '+$('status').textContent+' · Guarda el resumen antes de cerrar o recargar.':$('status').textContent));
     const p=waiting.find(t=>!t.away)||selected;
@@ -266,6 +270,7 @@
   }
   $('opsExport').onclick=()=>{
     const s=stats(),rows=[['Indicador','Cantidad'],['Pases',s.n],['Activos',s.here.length],['En fila',s.turns],['Partidas de visitantes',s.games],['Sellos',s.stamps],['Luces de la feria',lights],['Meta de luces',settings.goal],['Pases que jugaron',s.all.filter(p=>p.plays).length]];
+    rows.push(['Pases con al menos un sello',s.first],['Pases con dos o más puestos distintos',s.route],['Porcentaje del total con dos puestos distintos',s.n?Math.round(100*s.route/s.n):''],['Partidas completas en esta estación entre dos visitantes',s.pairs]);
     for(const b of stallDesk.list())rows.push(['Sellos puesto '+b.id,s.all.filter(p=>p.items?.includes(b.id)).length]);
     const csv='\ufeff'+rows.map(r=>r.join(';')).join('\r\n'),file=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     const link=element('a');link.href=URL.createObjectURL(file);

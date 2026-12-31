@@ -1,6 +1,6 @@
 {
   "name": "arcade-welcome-trip",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "packageManager": "pnpm@11.25.0",
   "private": true,
   "type": "module",
@@ -13,6 +13,8 @@
     "test:online": "node tests/online.cjs",
     "test:station": "node tests/prueba-proyector.cjs",
     "test:firebase": "node tests/firebase.mjs",
+    "test:handoff": "node tests/handoff.cjs",
+    "test:report": "node tests/report.cjs",
     "qa": "node scripts/qa.mjs",
     "start": "node scripts/serve.mjs",
     "test:web": "node tests/web.cjs",

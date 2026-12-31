@@ -8,12 +8,12 @@
     launch.textContent='Jugar en pareja';
     $('next').before(launch);
     function candidates(){
-      return [...new Set([selected,...waiting,...recent,...hosts])].filter(p=>!p.away&&!p.bot);
+      return [...new Set([selected,...waiting,...recent,...known.values(),...hosts])].filter(p=>p&&!p.away&&!p.bot);
     }
     launch.onclick=()=>{
       if(playing)return;
       const choices=candidates();
-      const first=choices[0]||hosts[1];
+      const first=choices.find(p=>!p.host&&p.remote)||choices.find(p=>!p.host)||choices[0]||hosts[1];
       const second=choices.find(p=>p!==first&&!p.host)||hosts[first===hosts[2]?1:2];
       const players=[first,second];
       arcade.open({
@@ -27,6 +27,9 @@
             const p=players[seats[0]==='A'?0:1];recordRound(p,result.score);pick(p);
           }else if(game==='duo'){
             lights+=result.beams*5;save('lights',lights);
+            if(seats.length===2&&seats.every(k=>!players[k==='A'?0:1].host)){
+              window.wtPairs=(window.wtPairs||0)+1;
+            }
             for(const k of seats){
               const p=players[k==='A'?0:1];p.last=Date.now();
               const index=waiting.indexOf(p);if(index>=0)waiting.splice(index,1);
@@ -55,7 +58,7 @@
     launch.onclick=()=>{
       const player=editor();if(!player)return;
       stopScan();
-      arcade.open({phone:true,players:[player,hero(2)],best,tab:best>=10?'pase':'duo'});
+      arcade.open({phone:true,players:[{...player,trail:load('coast-trail',false)===true},hero(2)],best,tab:best>=10?'pase':'duo'});
     };
   }
 })();

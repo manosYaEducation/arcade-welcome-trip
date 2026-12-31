@@ -1,5 +1,7 @@
 # Cómo demostrar Welcome Trip en un minuto y medio
 
+Para mostrar la ruta de dos puestos, las autorizaciones por enlace y el informe de feria, sigue la [guía de la versión 1.2](VERSION-1.2.md). Allí se distingue la demostración local del piloto propuesto en Fuji.
+
 ## Si estás con otra persona
 
 1. Abre el juego en el computador y toca **Invitar por enlace**. Comparte el enlace por mensaje privado o muestra el QR. La otra persona puede estar en otra ciudad. Cada dispositivo usa su propia conexión.

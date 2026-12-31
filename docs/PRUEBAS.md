@@ -1,5 +1,13 @@
 # Pruebas y criterios de aceptación
 
+## Corte de la versión 1.2
+
+- El [ensayo local](../evidence/qa-local.json) completó 12 de 12 etapas, incluidas 36 pruebas de Node, 12.288 escenarios deterministas, 18.750 configuraciones del editor, 11.400 comprobaciones locales del mural y 1.539 llamadas a la máquina virtual. Las 641 reversiones esperadas forman parte de esas llamadas.
+- En la [Preview](../evidence/online-preview.json) dos contextos terminaron con 630 puntos y ocho encendidos. Al [retirarse la segunda persona](../evidence/online-preview-salida.json), la primera continuó en práctica. Se bloqueó el ingreso de una tercera persona. Los [tres contextos de préstamo](../evidence/handoff.json) verificaron una ronda y saldos finales de uno para el origen y cero para el invitado.
+- En el laboratorio se verificaron [54 decisiones de acceso](../evidence/firebase.json) con tres sesiones anónimas. En una prueba separada se rechazó un nuevo ingreso tras [121 segundos](../evidence/expiry.json) con HTTP 401 y se eliminaron las dos cuentas de prueba. Este último ensayo demora poco más de dos minutos.
+- El ensayo de QR recuperó el pase de Rayito, probó repetir un puesto y luego validar uno distinto, moderó un saludo con perfil optativo y comprobó el canje con 12 puntos sintéticos. Al eliminar la sala, los observadores que seguían abiertos podían registrar un aviso de permisos denegados. Las comprobaciones del recorrido terminaron correctamente. En terreno hay que comprobar la salida de los teléfonos al cerrar la estación.
+- Los archivos `online-local*.json` son la referencia histórica de 1.0. Usar `online-preview*.json` para revisar el comportamiento en línea de 1.2. El [reporte de estación](../evidence/admin-report.json) utiliza únicamente datos sintéticos.
+
 ## Ensayo local reproducible
 
 Desde la raíz del repositorio con Node 24, pnpm 11 y Chrome o Chromium disponible, ejecuta `pnpm install --frozen-lockfile --ignore-scripts` y luego `pnpm qa`. Si falta el navegador para Playwright, usa `pnpm exec playwright install chromium`. Los pasos pesados corren en serie para limitar el consumo de memoria. El programa se detiene si falla cualquiera. Las salidas temporales quedan en `artifacts` y las pruebas seleccionadas para revisión se guardan en [evidence](../evidence).
@@ -23,17 +31,23 @@ Estas pruebas se ejecutan por separado. Usan conexiones reales con el Firebase d
 ```powershell
 $env:WT_FIREBASE_TEST = 'arcade-welcome-trip-v2'
 node tests/firebase.mjs
+node tests/expiry.mjs
+node tests/handoff.cjs
 node tests/online.cjs
 $env:WT_EXIT = '1'
 node tests/online.cjs
 Remove-Item Env:WT_EXIT
 ```
 
-El primer comando de prueba crea una sala aleatoria y tres identidades anónimas y luego las elimina. Verifica 26 casos, incluidos cupos, acceso a los controles propios y ajenos, campos inválidos y eliminación de la sala. El segundo simula una persona con teclado y otra con pantalla táctil. Comprueba que una tercera no pueda entrar, compara los puntajes finales y prueba el canje por separado. La variante `WT_EXIT` retira a J2 y comprueba que J1 siga en práctica.
+La prueba Firebase crea recursos de ensayo aleatorios y tres identidades anónimas. Al finalizar, los elimina. Verifica 54 casos, 26 de la dupla y 28 de la invitación de vuelo. La prueba de vuelo comprueba tres navegadores, autorización explícita, rechazo del cupo adicional, cierre del enlace, una ronda y saldo final de ambos dispositivos. La prueba en línea simula una persona con teclado y otra con pantalla táctil. Comprueba que una tercera no pueda entrar, compara los puntajes finales y prueba el canje por separado. La variante `WT_EXIT` retira a J2 y comprueba que J1 siga en práctica.
+
+La versión 1.2 añade `tests/reader.test.mjs` y `tests/reader-evm.test.mjs`. Se prueban respuestas simuladas y una conexión al bytecode local. La red de prueba se identifica de manera sintética. La prueba `tests/report.cjs` compara el CSV de la estación con seis pases simulados, cinco activos y dos rutas completas. No contiene nombres. Ver [evidencia](../evidence).
 
 Para repetir en una Preview autorizada del laboratorio, define `WT_DEMO_URL` con el origen HTTPS, sin ruta. Ejecuta `node tests/simulator.cjs`, `node tests/web.cjs`, `node tests/online.cjs` y `node tests/qr.cjs`. La prueba QR usa una sala de ensayo, lee la URL del enlace que alimenta el QR y confirma el regreso del mismo pase. El puntaje de Cazaluces en esa prueba es sintético.
 
 ## Cómo interpretar los resultados
+
+La calculadora es independiente de los doce pasos de la aplicación. Para comprobarla ejecuta `node scripts/calculadora.mjs` y `node tests/calculadora.cjs`. Se revisan cinco anchos entre 320 y 1.440 píxeles, los tres escenarios, costos, validaciones y la ausencia de solicitudes externas.
 
 - Los escenarios de lógica, combinaciones de diseño, llamadas al contrato y pruebas de acceso son unidades distintas. No se deben sumar para declarar personas, tracción o concurrencia.
 - La prueba de red usa dos contextos de navegador separados en un mismo equipo. No comprueba dos operadores móviles, calidad de una cámara física, diversidad de iluminación ni asistencia a una feria.

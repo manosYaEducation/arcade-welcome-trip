@@ -1,6 +1,6 @@
 # Reglas internas de seguridad y privacidad
 
-Aplican a la versión 1.0 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
+Aplican a la versión 1.2 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
 
 ## Acceso mínimo por función
 
@@ -25,6 +25,14 @@ Aplican a la versión 1.0 de demostración, la plaza de ensayo y las pruebas. La
 8. **Secretos y distribución.** No agregar secretos a Git, HTML, capturas, registros ni variables `VITE_*`. La configuración de la aplicación web de Firebase es pública. Las reglas son el límite de autorización. Excluir archivos de entorno, perfiles de Vercel, archivos de servicio, registros y salidas de pruebas con invitaciones. Mantener los paquetes fijados y revisar las licencias antes de actualizar el modelo.
 9. **Despliegues.** Revisar el proyecto y la rama, ejecutar pruebas locales y validar reglas antes de aplicarlas. Publicar primero una Preview aislada. Una actualización de reglas afecta al proyecto de Firebase compartido por sus previews. Comparar la versión desplegada y agregar únicamente las rutas previstas.
 10. **Sin fondos en esta versión.** No solicitar frases de recuperación, claves ni AVAX. No incluir firmas en el navegador. Una integración real deberá separar el emisor, los controles de abuso, los límites del patrocinador y la cuenta del visitante. No subir información de asistencia o contacto a una red pública.
+
+## Préstamo de Brisa por una ronda
+
+- La raíz del servicio sigue cerrada. En `/flights` una sesión anónima crea el enlace y una única sesión invitada ocupa el cupo. El pase de vuelo queda fuera de las lecturas públicas. Las reglas usan la hora del servidor y limitan el acceso a 120 segundos. El reloj en la pantalla es orientativo.
+- Tratar el fragmento `#vuelo=…` y el QR como invitaciones privadas. Una foto permite intentar ocupar el cupo. Las cuatro cifras sirven para comparar ambas pantallas, carecen de valor como secreto o firma. Si no coinciden, cancelar y crear un enlace nuevo.
+- El anfitrión confirma expresamente y la aplicación consulta otra vez el saldo local. Se comparte una apariencia numérica, el efecto visual, la edición y el resultado de prueba. El invitado juega una vez en la interfaz sin incorporar a Brisa a su inventario. El cierre y la desconexión intentan retirar el enlace. El vencimiento de acceso por sí solo no garantiza la eliminación física.
+- El navegador puede reconstruir el contrato local a partir de marcas editables del pasaporte. Alterar el cliente permitiría falsear la entrega o reproducir la apariencia. No usar ese dato, los códigos de puesto ni los resultados para entregar premios de valor o acreditar una compra.
+- Para un piloto en Fuji se requiere validar sesión, cuenta, hito de juego y canje único en un servidor. Configurar allí el contrato y el proveedor de confianza. El [lector de Brisa](docs/LECTOR.md) solo consulta `eth_chainId` y `eth_call` para la red 43113. Mantener el juego sin cuenta como alternativa y evitar publicar datos de contacto, imágenes o recorridos en la cadena.
 
 ## Qué comprobar antes de un evento
 

@@ -2,56 +2,61 @@
   {
     "label": "scripts/build.mjs",
     "passed": true,
-    "ms": 2980
+    "ms": 2939
   },
   {
     "label": "scripts/offline.mjs",
     "passed": true,
-    "ms": 1305
+    "ms": 1144
   },
   {
     "label": "tests/*.test.mjs",
     "passed": true,
-    "ms": 232
+    "ms": 4076
   },
   {
     "label": "tests/stress.mjs",
     "passed": true,
-    "ms": 1639
+    "ms": 1711
   },
   {
     "label": "tests/qa-mural.cjs",
     "passed": true,
-    "ms": 284
+    "ms": 460
   },
   {
     "label": "tests/qa-evm.cjs",
     "passed": true,
-    "ms": 4529
+    "ms": 5537
   },
   {
     "label": "tests/qa-editor.cjs",
     "passed": true,
-    "ms": 13538
+    "ms": 15940
   },
   {
     "label": "tests/simulator.cjs",
     "passed": true,
-    "ms": 1942
+    "ms": 2190
   },
   {
     "label": "tests/camera.cjs",
     "passed": true,
-    "ms": 15657
+    "ms": 19409
   },
   {
     "label": "tests/web.cjs",
     "passed": true,
-    "ms": 16273
+    "ms": 20845
   },
   {
     "label": "tests/prueba-proyector.cjs",
     "passed": true,
-    "ms": 13967
+    "ms": 23316
+  },
+  {
+    "label": "tests/report.cjs",
+    "passed": true,
+    "ms": 6629
   }
 ]

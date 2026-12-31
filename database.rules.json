@@ -2,6 +2,46 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "flights": {
+      "$key": {
+        ".write": "auth != null && data.child('meta/host').val() === auth.uid && !newData.exists()",
+        "meta": {
+          ".write": "auth != null && $key.matches(/^[a-f0-9]{32}$/) && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['host','born'])",
+          "host": { ".validate": "newData.val() === auth.uid" },
+          "born": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+        "guest": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('flights').child($key).child('meta/born').exists() && root.child('flights').child($key).child('meta/born').val() + 120000 > now && root.child('flights').child($key).child('meta/host').val() !== auth.uid",
+          ".validate": "newData.hasChildren(['uid','code'])",
+          "uid": { ".validate": "newData.val() === auth.uid" },
+          "code": {
+            ".read": "auth != null && root.child('flights').child($key).child('meta/host').val() === auth.uid && root.child('flights').child($key).child('meta/born').val() + 120000 > now",
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1000 && newData.val() <= 9999"
+          },
+          "$other": { ".validate": false }
+        },
+        "pass": {
+          ".read": "auth != null && root.child('flights').child($key).child('guest/uid').val() === auth.uid && root.child('flights').child($key).child('meta/born').val() + 120000 > now",
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('flights').child($key).child('meta/host').val() === auth.uid && root.child('flights').child($key).child('guest/uid').exists() && root.child('flights').child($key).child('meta/born').val() + 120000 > now",
+          ".validate": "newData.hasChildren(['k','o','l','trail','edition','balance','t'])",
+          "k": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 5" },
+          "o": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3" },
+          "l": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 44444" },
+          "trail": { ".validate": "newData.isBoolean()" },
+          "edition": { ".validate": "newData.val() === 1" },
+          "balance": { ".validate": "newData.val() === 1" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+        "received": {
+          ".read": "auth != null && root.child('flights').child($key).child('meta/host').val() === auth.uid && root.child('flights').child($key).child('meta/born').val() + 120000 > now",
+          ".write": "auth != null && !data.exists() && newData.val() === true && root.child('flights').child($key).child('pass').exists() && root.child('flights').child($key).child('guest/uid').val() === auth.uid && root.child('flights').child($key).child('meta/born').val() + 120000 > now"
+        },
+        "$other": { ".validate": false }
+      }
+    },
     "duos": {
       "$key": {
         ".write": "auth != null && data.child('meta/host').val() === auth.uid && !newData.exists()",

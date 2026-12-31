@@ -1,4 +1,6 @@
-# Arquitectura de Welcome Trip 1.0
+# Arquitectura de Welcome Trip
+
+La base jugable 1.0 mantiene estos cuatro flujos en 1.2. El [anexo con los diagramas de la nueva versión](VERSION-1.2.md) cubre la ruta de puestos y la autorización temporal entre equipos.
 
 El acceso directo es [arcade.html](../public/arcade.html). La estación y el pasaporte de feria montan el mismo juego en una ventana interna. La edición portátil incluye el juego y los recursos de cámara en un archivo HTML. La invitación requiere la versión web.
 
