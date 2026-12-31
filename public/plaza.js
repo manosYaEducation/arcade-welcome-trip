@@ -22,7 +22,7 @@ if(!p.host){
 if(!p.bot){let ix=recent.indexOf(p);if(ix>=0)recent.splice(ix,1);recent.unshift(p);recent.length=Math.min(200,recent.length)}
 if(p.remote&&!waiting.includes(p)&&p!==active)waiting.push(p);
 if(manual&&!playing&&!document.querySelector('dialog[open]'))pick(p.remote?waiting[0]:p);
-if(!playing&&p.remote&&$('stHero')&&!$('stHero').hidden)$('stClose').click();if(!playing)notify('¡Llegó '+p.name+'!  ✦');
+if(!playing&&p.remote&&$('stHero')&&!$('stHero').hidden)$('stClose').click();if(manual&&!playing)notify('¡Llegó '+p.name+'!  ✦');
 }
 apply();
 }
@@ -92,7 +92,7 @@ let ix=waiting.indexOf(p);if(ix>=0)waiting.splice(ix,1);
 if(p.remote&&room)api('result',{...room,id:p.id,score}).catch(()=>notify('El puntaje se guardó solo en la estación',5500));
 if(p.host)save(p.id,p);else if(!p.bot&&!p.remote)save('visitor',p);
 const crossed=lights<settings.goal&&lights+score>=settings.goal;
-lights+=score;save('lights',lights);apply();return crossed
+lights+=score;save('lights',lights);apply();window.WTstory?.sample();return crossed
 }
 function finish(score){
 const p=active;if(!p)return;
@@ -140,11 +140,16 @@ try{
 room=await api('room',{});window.dispatchEvent(new Event('roomready'));link=location.origin+'/phone.html?room='+room.code+trial.suffix;
 drawQR($('qr'),link);$('link').href=link;$('qrBlock').hidden=false;$('local').hidden=true;
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-text('joinTitle',local?'Probar pasaporte':'Escanea para entrar');text('status',local?'SALA LOCAL':'SALA ABIERTA');text('room',room.code);text('info',local?'Abre el QR en otra pestaña de este computador.':'Trae tu personaje a la pantalla.');poll()
+text('joinTitle',local?'Probar pasaporte':'Escanea para entrar');text('status',room.recovered?'SALA RECUPERADA':local?'SALA LOCAL':'SALA ABIERTA');text('room',room.code);text('info',local?'Abre el QR en otra pestaña de este computador.':'Trae tu personaje a la pantalla.');poll()
 }catch{ text('status','SIN SALA · RECARGAR');text('local','No se pudo abrir la sala. Usa el editor para agregar visitantes.')}}
 async function poll(){try{
 let result=await api('poll?code='+room.code,null,room.secret);
-for(const p of result.players){enter({...p,remote:true});window.readPresence?.(p.id)}
+for(const p of result.players){
+ const restore=p.replay&&!known.has(p.id);
+ enter({...p,remote:true},!restore);window.readPresence?.(p.id);
+ if(restore)WTstory.restore(p.id);
+}
+WTstory.sample();
 if(result.players.length&&playing)text('advice','En juego · '+waiting.filter(p=>p!==active).length+' esperando');
 if($('status').textContent==='RECONECTANDO')text('status','SALA ACTIVA')
 }catch(e){if(e.message.includes('vencida')){text('status','SALA VENCIDA');text('info','Recarga la página para abrir otra sala.');return}text('status','RECONECTANDO')}

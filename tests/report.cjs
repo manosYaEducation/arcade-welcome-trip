@@ -13,6 +13,7 @@ lab(async({browser,base})=>{
    await page.selectOption('#simStall','CER242');await click('testStamp');
    if(i<2){await page.selectOption('#simStall','MIE345');await click('testStamp')}
  }
+ await click('testScore');
  await click('testLeave');await click('tabHome');
  const t=await page.textContent('#opsRoute');
  assert.match(t,/3 con sello/);assert.match(t,/2 con dos puestos distintos/);assert.match(t,/33 %/);
@@ -23,6 +24,19 @@ lab(async({browser,base})=>{
    assert.equal(metrics.get(name),String(val),name);
  }
  assert.doesNotMatch(text,/@|Rayén|Luna|Cóndor|Lautaro|Instagram|correo/);
+ const history=async()=>{
+  const ready=page.waitForEvent('download');await click('storySave');
+  const json=fs.readFileSync(await (await ready).path(),'utf8');
+  assert.doesNotMatch(json,/@|Rayén|Luna|Cóndor|Lautaro|Instagram|correo|uid|name|room|code/i);
+  return JSON.parse(json);
+ };
+ const snapshot=await history();
+ assert.deepEqual(snapshot.totales,{pases:6,jugadoresCaza:6,partidasCaza:7,duplas:0,sellos:5,rutas:2,recuperaciones:0});
+ for(const [key,sum] of Object.entries(snapshot.totales))assert.equal(snapshot.minutos.reduce((n,r)=>n+r[key],0),sum);
+ await page.evaluate(()=>{WTstory.seal();WTstory.seal();WTstory.render()});
+ assert.equal(await page.locator('#storyArchive option').count(),2);
+ await page.selectOption('#storyArchive','0');
+ assert.ok((await history()).fin);
  assert.deepEqual(log,[]);
  fs.writeFileSync('artifacts/admin-report.json',JSON.stringify({passes:6,active:5,totalStamps:5,first:3,route:2,routePercent:33,personalMarkers:false},null,2));
  console.log('Reporte de feria comprobado, sin apodos ni perfiles sociales.');

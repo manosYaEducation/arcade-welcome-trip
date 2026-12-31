@@ -58,21 +58,35 @@
         if (/^[A-Z2-9]{6}$/.test(id) && time<=Date.now()) forget(client,id);
       }
     } catch {}
-    setTimeout(()=>forget(client,code),TTL);
+    setTimeout(()=>forget(client,code),Math.max(0,until-Date.now()));
   }
   async function createRoom(client) {
     const {R,user,at}=client;
-    let code;
-    for (let attempt=0;attempt<3;attempt++) {
+    let code,until=Date.now()+TTL,recovered=false;
+    const last=load('stationPointer',null);
+    if(last&&/^[A-Z2-9]{6}$/.test(last.code)){
+      try {
+        const meta=(await R.get(at('rooms/'+last.code+'/meta'))).val();
+        if(meta?.owner===user && meta.born===last.born && meta.born+TTL>Date.now()){
+          code=last.code;until=meta.born+TTL;recovered=true;
+        }
+      }catch(e){
+        if(!/permission.denied/i.test(e.code||e.message))throw e;
+      }
+    }
+    for (let attempt=0;!recovered&&attempt<3;attempt++) {
       code=codeForRoom();
       try {
         await R.set(at('rooms/'+code+'/meta'),{owner:user,born:R.serverTimestamp()});
+        until=(await R.get(at('rooms/'+code+'/meta/born'))).val()+TTL;
         break;
       } catch (error) {
         if (attempt===2 || error.code!=='PERMISSION_DENIED') throw error;
       }
     }
-    const state={code,pending:new Map(),seen:new Map(),until:Date.now()+TTL,error:null};
+    save('stationPointer',{code,born:until-TTL});
+    const opened=Date.now();
+    const state={code,pending:new Map(),seen:new Map(),until,error:null};
     station=state;
     retain(client,code,state.until);
     const receive=snapshot=>{
@@ -80,15 +94,15 @@
       const {name,kind,outfit,pet,hat,lookCode=0,sent}=snapshot.val();
       if (state.seen.get(id)===sent) return;
       state.seen.set(id,sent);
-      state.pending.set(id,{id,name,kind,outfit,pet,hat,lookCode});
+      state.pending.set(id,{id,name,kind,outfit,pet,hat,lookCode,replay:recovered&&sent<=opened});
     };
     const fail=()=>{state.error=expired()};
     const queue=at('rooms/'+code+'/joins');
     const unsub=[R.onChildAdded(queue,receive,fail),R.onChildChanged(queue,receive,fail)];
     state.stop=()=>unsub.splice(0).forEach(stop=>stop());
-    setTimeout(state.stop,TTL);
+    setTimeout(state.stop,Math.max(0,until-Date.now()));
     // El permiso reside en auth.uid. El QR solo incluye el código de sala.
-    return {code};
+    return {code,recovered,until};
   }
   function listenScore(client,code) {
     if (passport && passport.code===code && !passport.error) return passport;
@@ -267,9 +281,17 @@
     touch:code=>presence(code,false),
     leave:code=>presence(code,true),
     collect:(code,sid)=>presence(code,false,checked(sid)),
+    async previousScore(id){
+      const {R,at}=session();
+      if(!station?.seen.has(id))return null;
+      return (await R.get(at('rooms/'+owner()+'/scores/'+id))).val();
+    },
     async closeRoom() {
       const {R,at}=session(),code=owner(),closing=station;
+      if(window.WTstory&&!WTstory.prepare())throw Error('Exporta el historial antes de cerrar.');
       await R.remove(at('rooms/'+code));
+      if(load('stationPointer',null)?.code===code)save('stationPointer',null);
+      window.WTstory?.seal();
       closing.stop();
       closing.error=expired();
       try {

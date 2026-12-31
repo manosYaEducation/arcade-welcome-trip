@@ -20,8 +20,11 @@
       <div class="ad-card"><h3>Próximo turno</h3><div id="leadPlayer"></div><button id="manageLine">Ver visitantes</button></div>
       <div class="ad-card"><h3>Actividad de la sala</h3><div id="opsLog"></div></div>
     </div>
-    <div class="ad-actions"><button id="opsExport" class="secondary">Descargar resumen CSV</button><button id="opsPin">Bloquear panel</button><button id="opsClose" class="ad-warn">Cerrar sala</button></div>
-    <p>El resumen incluye totales y sellos por puesto. Los apodos, mensajes y cuentas de Instagram quedan fuera.</p>
+    <div class="ad-actions"><button id="opsExport" class="secondary">Descargar resumen CSV</button><button id="storySave" class="secondary">Historial JSON</button><button id="opsPin">Bloquear panel</button><button id="opsClose" class="ad-warn">Cerrar sala</button></div>
+    <h3>Bitácora de la feria</h3>
+      <label>Historial y últimos 10 cierres<select id="storyArchive"><option value="">Jornada actual</option></select></label>
+      <p id="storyStatus" role="status"></p><p id="storyLines" style="white-space:pre-line"></p>
+      <p>Ingresos móviles y actividad observada por minuto. El historial se guarda en este navegador. El ensayo local se borra al recargar. El JSON es un informe sin datos personales.</p><p>El resumen incluye totales y sellos por puesto. Los apodos, mensajes y cuentas de Instagram quedan fuera.</p>
   </section>
   <section id="opsPeople" hidden>
     <div class="ad-actions"><input type="search" id="visitorSearch" placeholder="Buscar por apodo" aria-label="Buscar por apodo" maxlength="18"><select id="visitorGroup" aria-label="Filtrar visitantes"><option value="all">Todos los pases</option><option value="here">Activos</option><option value="waiting">En fila</option><option value="away">Inactivos</option></select></div>
@@ -54,7 +57,7 @@
   </section>
   <div id="opsNote" role="status"></div>
 </dialog>
-<dialog id="pinDialog" aria-labelledby="pinTitle"><h2 id="pinTitle"></h2><p class="fine">El PIN evita cambios accidentales en esta pestaña. Al recargar, se abre otra sala y se pierde el bloqueo.</p><form id="pinForm"><label>PIN de cuatro a ocho dígitos<input id="opsSecret" type="password" pattern="[0-9]{4,8}" maxlength="8" required inputmode="numeric" autocomplete="off"></label><p id="pinStatus" role="status"></p><div class="line"><button type="button" id="pinCancel">Cancelar</button><button id="pinSubmit" class="primary">Confirmar</button></div></form></dialog>
+<dialog id="pinDialog" aria-labelledby="pinTitle"><h2 id="pinTitle"></h2><p class="fine">El PIN evita cambios accidentales en esta pestaña. El bloqueo del panel se pierde al recargar.</p><form id="pinForm"><label>PIN de cuatro a ocho dígitos<input id="opsSecret" type="password" pattern="[0-9]{4,8}" maxlength="8" required inputmode="numeric" autocomplete="off"></label><p id="pinStatus" role="status"></p><div class="line"><button type="button" id="pinCancel">Cancelar</button><button id="pinSubmit" class="primary">Confirmar</button></div></form></dialog>
   `);
   $('advice').insertAdjacentHTML('afterend','<div id="wall" hidden><canvas id="wallAvatar" width="92" height="92"></canvas><strong></strong><span></span></div>');
   const admin=$('admin'),wall=$('wall'),mode=trial.local?'ENSAYO LOCAL':trial.qr?'ENSAYO CON QR':'ESTACIÓN';
@@ -82,7 +85,7 @@
     const shops=fairStalls(),arrivals=[],byShop=new Map();
     for(const p of known.values()){
       const old=seen.get(p.id);
-      if(!old)arrivals.push(p);
+      if(!old&&!p.replay)arrivals.push(p);
       if((p.plays||0)>(old?.plays||0)){
         if(p.best>=20&&!(old?.best>=20))addNews(p.name+' ganó el pin de estrella en Cazaluces.',p);
         else addNews(p.name+' jugó Cazaluces. Mejor puntaje: '+(p.best||0)+'.',p);
@@ -215,8 +218,9 @@
     text('opsName',settings.name);text('opsGoal',lights+' de '+settings.goal+' luces · '+s.turns+' en fila · '+fairStalls().length+' puestos visibles');
     if(!$('opsRoute')){const node=element('p','');node.id='opsRoute';$('opsGoal').after(node)}
     text('opsRoute','Ruta de la costa · '+s.first+' con sello · '+s.route+' con dos puestos distintos ('+(s.n?Math.round(100*s.route/s.n)+' % del total':'sin pases')+') · '+s.pairs+' partidas entre dos visitantes aquí');
+    WTstory.render();
     $('opsMeter').max=settings.goal;$('opsMeter').value=lights;$('opsClose').disabled=!room;
-    text('opsRoom',trial.local?'Ensayo sin conexión a Firebase. Se borra al recargar.':(room?'Sala '+room.code+' · '+$('status').textContent+' · Guarda el resumen antes de cerrar o recargar.':$('status').textContent));
+    text('opsRoom',trial.local?'Ensayo sin conexión a Firebase. Se borra al recargar.':(room?'Sala '+room.code+' · '+$('status').textContent+' · Guarda el informe antes del cierre definitivo.':$('status').textContent));
     const p=waiting.find(t=>!t.away)||selected;
     $('leadPlayer').replaceChildren(portrait(p),element('b',p.name),element('span',waiting.includes(p)?'En fila':'Seleccionado','row-sub'));
     $('opsLog').replaceChildren(...(news.length?news.slice(0,3).map(x=>element('p',x.msg)):[element('p','Aquí verás las llegadas, los sellos y los logros de la jornada.')]));
@@ -268,6 +272,8 @@
       list.append(row)
     }
   }
+  $('storyArchive').onchange=()=>WTstory.render();
+  $('storySave').onclick=()=>WTstory.download();
   $('opsExport').onclick=()=>{
     const s=stats(),rows=[['Indicador','Cantidad'],['Pases',s.n],['Activos',s.here.length],['En fila',s.turns],['Partidas de visitantes',s.games],['Sellos',s.stamps],['Luces de la feria',lights],['Meta de luces',settings.goal],['Pases que jugaron',s.all.filter(p=>p.plays).length]];
     rows.push(['Pases con al menos un sello',s.first],['Pases con dos o más puestos distintos',s.route],['Porcentaje del total con dos puestos distintos',s.n?Math.round(100*s.route/s.n):''],['Partidas completas en esta estación entre dos visitantes',s.pairs]);

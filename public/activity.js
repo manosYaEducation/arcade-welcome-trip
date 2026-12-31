@@ -2,8 +2,8 @@
  const activity=new Map(),idle=180000;
  function read(id){
  const p=known.get(id),s=activity.get(id);if(!p||!s)return;
- const returned=p.away;p.items=s.items;p.last=Date.now();p.away=s.left;
- if(returned&&!s.left&&!crowd.some(a=>a.p===p)){if(crowd.length<18)crowd.push(spawn(p,crowd.length));else crowd[17]=spawn(p,17)}
+ const returned=p.away;p.items=s.items;p.last=s.last||Date.now();p.away=s.left||Date.now()-p.last>idle;
+ if(returned&&!p.away&&!crowd.some(a=>a.p===p)){if(crowd.length<18)crowd.push(spawn(p,crowd.length));else crowd[17]=spawn(p,17)}
  refresh()}
  window.readPresence=read;
  function refresh(){
@@ -31,7 +31,7 @@
  const publish=()=>{if(room&&window.fairStalls)WTlive.publishStalls(fairStalls()).catch(()=>notify('No se pudieron compartir los puestos'))};
  window.addEventListener('roomready',()=>{publish();WTlive.watchActivities((id,s)=>{activity.set(id,s);read(id)})});
  window.addEventListener('stallschange',publish);
- $('closeFair').onclick=async()=>{if(room&&confirm('¿Cerrar esta sala y eliminar de Firebase sus pases, puestos y resultados temporales? Se abrirá otra sala. Los récords locales se conservan.')){try{await WTlive.closeRoom();location.reload()}catch{alert('No se pudo cerrar la sala. Revisa tu conexión.')}}};
+ $('closeFair').onclick=async()=>{if(room&&confirm('¿Guardar el cierre en esta estación y eliminar la sala de Firebase? El QR dejará de funcionar. La nueva sala comenzará con cero luces. Descarga el JSON antes de cambiar de equipo.')){try{await WTlive.closeRoom();location.reload()}catch{alert('No se pudo cerrar la sala. Revisa tu conexión.')}}};
  window.addEventListener('turnidle',()=>{
    if(!active)return;
    const lost=active;lost.away=true;

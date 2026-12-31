@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium}=require('playwright');
-const url=new URL(process.env.WT_DEMO_URL);if(!/^arcade-welcome-trip-(lab|[a-z0-9]+-alphadocere-gmailcoms-projects)\.vercel\.app$/.test(url.hostname)||url.protocol!=='https:')throw Error('Solo laboratorio');
+const url=new URL(process.env.WT_DEMO_URL);
+const local=url.hostname==='127.0.0.1'&&url.protocol==='http:'&&process.env.WT_FIREBASE_TEST==='arcade-welcome-trip-v2';
+if(!local&&(!/^arcade-welcome-trip-(lab|[a-z0-9]+-alphadocere-gmailcoms-projects)\.vercel\.app$/.test(url.hostname)||url.protocol!=='https:'))throw Error('Solo laboratorio');
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:'chrome'}).catch(()=>chromium.launch()),err=[];
  const desk=await browser.newPage({viewport:{width:1366,height:768},locale:'es-CL'});
@@ -61,12 +63,25 @@ const url=new URL(process.env.WT_DEMO_URL);if(!/^arcade-welcome-trip-(lab|[a-z0-
    await desk.click('#wt-exit');await desk.click('#wt-close');
    await desk.evaluate(()=>{const agent=[...known.values()][0];recordRound(agent,12)});
    await cell.waitForFunction(()=>document.querySelector('#mark').textContent.includes('12'));
+   await desk.reload();
+   await desk.waitForFunction(()=>room?.recovered&&known.size===1&&[...known.values()][0].best===12);
+   assert.equal(await desk.locator('#link').getAttribute('href'),link);
+   assert.equal(await desk.evaluate(()=>[...known.values()][0].plays),1);
+   assert.equal(await desk.evaluate(()=>[...known.values()][0].items.length),2);
+   console.log('Recarga con mismo QR, sellos y puntaje verificados');
    await cell.click('#wtLaunch');await cell.waitForSelector('#wt-claim:enabled');
    await cell.click('#wt-claim');await cell.waitForSelector('#wt-closeFair');
    await cell.click('#wt-closeFair');await cell.click('#wt-fly');
    await cell.waitForFunction(()=>document.querySelector('#wt-kind')?.textContent.includes('Brisa'));
    assert.match(await cell.textContent('#wt-check'),/Estela de mar activa/);
    await cell.click('#wt-close');
+   await desk.evaluate(()=>WTstory.sample());
+   const totals=await desk.evaluate(()=>load('storyNow',{}).totales);
+   assert.deepEqual(totals,{pases:1,jugadoresCaza:1,partidasCaza:1,duplas:0,sellos:2,rutas:1,recuperaciones:1});
+   await desk.evaluate(()=>WTlive.closeRoom());created=false;
+   const closed=await desk.evaluate(()=>({count:load('storyClosed',[]).length,pointer:load('stationPointer',null),total:load('storyClosed',[])[0].totales}));
+   assert.equal(closed.pointer,null);assert.equal(closed.count,1);assert.deepEqual(closed.total,totals);
+   console.log('Cierre confirmado sin duplicar visitas, sellos ni partidas.');
    console.log('Personaje móvil en la dupla y canje tras puntaje sintético de Cazaluces correctos');
    assert.deepEqual(err,[]);console.log('OK · Regreso con un solo pase y sin errores de navegador');
  }catch(e){

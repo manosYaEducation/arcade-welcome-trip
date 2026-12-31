@@ -28,7 +28,7 @@
           }else if(game==='duo'){
             lights+=result.beams*5;save('lights',lights);
             if(seats.length===2&&seats.every(k=>!players[k==='A'?0:1].host)){
-              window.wtPairs=(window.wtPairs||0)+1;
+              window.wtPairs=(window.wtPairs||0)+1;window.WTstory?.sample();
             }
             for(const k of seats){
               const p=players[k==='A'?0:1];p.last=Date.now();
