@@ -1,0 +1,42 @@
+'use strict';
+const getRoom=()=> $('code').value.trim().toUpperCase(),setRoom=v=>$('code').value=(v||'').toUpperCase();
+const saved=load('me',hero()),editor=creator(saved),video=$('reader');
+let best=load('best',0),total=load('total',0),live='',jobs=null;
+function stats(){text('mark',total?'Récord '+best+' · '+rounds(total):'Sin partidas');if(best>=20)text('tip','★ Pin de estrella desbloqueado. Se equipa automáticamente. Tu pase queda guardado en este navegador.')}
+setRoom(new URLSearchParams(location.search).get('room'));stats();
+function stopScan(){if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;video.hidden=true;text('scan','Leer QR')}
+window.addEventListener('pagehide',stopScan);
+$('scan').onclick=async()=>{
+if(video.srcObject){stopScan();return}
+try{
+if(!window.BarcodeDetector||!navigator.mediaDevices)throw Error();
+const detector=new BarcodeDetector({formats:['qr_code']});
+video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+video.hidden=false;await video.play();text('scan','Detener');text('message','Apuntá al QR de la pantalla.');
+while(video.srcObject){
+const [hit]=await detector.detect(video);
+if(hit){let code;try{const url=new URL(hit.rawValue);if(url.origin===location.origin)code=url.searchParams.get('room')}catch{}
+if(code&&/^[A-Z2-9]{6}$/i.test(code)){setRoom(code);stopScan();text('message','Sala lista. Tocá Enviar a la pantalla.');return}
+text('message','Buscá el QR de esta estación.')}
+await new Promise(r=>setTimeout(r,300))}
+}catch{stopScan();text('message','Usá la cámara normal del teléfono para abrir el enlace, o escribí el código de seis caracteres.')}}
+async function update(){
+const code=live;if(!code||document.hidden)return;
+try{
+let score=await api('score?code='+encodeURIComponent(code)+'&id='+saved.id);
+if(code!==live)return;
+const key='visits-'+code,prev=load(key,0);
+if(score.plays>prev){
+total+=score.plays-prev;best=Math.max(best,score.best);save(key,score.plays);save('total',total);save('best',best);
+stats();text('message','¡Partida recibida! Mejor marca de esta sala: '+score.best+'.');text('send','Pedir otro turno');
+if(best>=20){const p=load('me',saved);p.hat=true;save('me',p);const cur=editor();if(cur)avatar($('model'),{...cur,hat:true})}}
+}catch(e){if(e.message.includes('vencida')){clearInterval(jobs);live='';text('message','Sala cerrada. Escaneá el nuevo QR.')}else{text('message','Reconectando con la plaza…')}}}
+$('send').onclick=async()=>{
+const player=editor();if(!player)return;stopScan();
+player.hat=best>=20;save('me',player);
+let code=getRoom();if(!/^[A-Z2-9]{6}$/.test(code)){text('message','Ingresá las seis letras o números de la pantalla.');return}
+$('send').disabled=true;
+try{await api('join',{player,code});live=code;text('message','¡Listo, '+player.name+'! Buscá tu personaje en la plaza.');text('send','Actualizar mi pase');clearInterval(jobs);jobs=setInterval(update,2600);save('lastRoom',code);await update()}
+catch(e){text('message',e.message.includes('Sala')?e.message:'Sin conexión con la estación. Volvé a intentar.')}
+finally{$('send').disabled=false}}
+if(getRoom()&&load('lastRoom','')===getRoom()){live=getRoom();jobs=setInterval(update,2600);update()}

@@ -1,0 +1,43 @@
+ARCADE WELCOME TRIP   /   PLAZA DE EL TABO
+Prototipo local independiente · Alpha Docere
+
+PRUEBA INMEDIATA
+
+Abrí index.html con Chrome o Edge. Esta opción funciona sin internet.
+El archivo autónomo Plaza-Welcome-Trip.html ofrece la misma versión local, sin servidor ni QR.
+
+1. Agregar visitante → elegí especie, mascota, color y un apodo. También podés usar el dado.
+2. Elegí un protagonista en la plaza o en el selector inferior. Los seis anfitriones y las llegadas simuladas son de muestra. Desactivá las llegadas simuladas en Estación.
+3. Jugar → Jugar ahora. En 40 segundos atrapá luces (+1) y estrellas (+3). Los nubarrones restan un punto. Lográ 20 luces en una partida para equipar el pin. Todas las luces que quedan al final aportan a la meta de la plaza. El pin no se gasta.
+4. Usá flechas, A / D, mouse, toque o un mando compatible con Gamepad API. Conectá el mando al computador y pulsá un botón para activarlo. Esc cancela una partida sin guardar puntos.
+5. Con cámara compara movimiento a izquierda y derecha, sin reconocimiento facial. Usá el fondo más quieto posible. Si la cámara tarda más de cinco segundos o el navegador la rechaza, usá otro control. Si file:// limita los permisos, usá el servidor local.
+6. Estación permite cambiar el nombre, la meta de luces, el intervalo de escenario y la simulación. La pantalla muestra hasta 18 figuras a la vez y rota el resto al llegar visitantes nuevos. El contador del prototipo incluye personajes de muestra, no mide asistencia real.
+7. En Estación elegí varios videos MP4 o WebM propios para rotarlos en silencio en el lateral. Se leen en el equipo y no se envían a los teléfonos. Recargar restaura los tres carteles ilustrados de ejemplo. Elegí pantalla completa con ⛶.
+
+PRUEBA DE SALA Y PASAPORTE
+
+Extraé el ZIP en una carpeta y abrí una terminal en esa carpeta. Con Node.js 18 o superior ejecutá
+
+    node server.cjs
+
+Abrí http://127.0.0.1:8787 en el computador. Hacé clic sobre el QR para abrir el pase en otra pestaña del mismo equipo. Mandá un personaje a la estación y regresá a la pestaña de la plaza. Tras la partida, volvé al pase para revisar la mejor marca. Usá ventanas privadas independientes o navegadores distintos para simular varios asistentes. La detección del QR dentro del pase depende de BarcodeDetector. También se puede usar la cámara del sistema o escribir el código en /phone.html. Ctrl+C detiene el servidor.
+
+Cada recarga de la estación genera una sala nueva. Los datos de sala duran hasta 12 horas en la memoria de este proceso. El prototipo consulta periódicamente los turnos y resultados. No sirve para medir el coste de Firestore. Cada navegador de visitante guarda su avatar, partidas y mejor marca. La estación guarda el último pase local, las marcas de los anfitriones, la configuración y el total de luces. Al borrar los datos locales del sitio se pierde lo guardado. No uses datos sensibles ni nombres reales.
+
+CONEXIONES INDEPENDIENTES
+
+127.0.0.1 solo apunta al dispositivo que abre el enlace. Para usar datos móviles sin compartir Wi-Fi, los dos equipos necesitan una URL HTTPS común. Este paquete no crea un despliegue. Para un ensayo controlado, la estación y los pases se servirían desde el mismo origen, con una única instancia del proceso detrás de HTTPS y acceso restringido. HOST y PORT son configurables. No exponer directamente esta demo a internet.
+
+ANTES DE PRODUCCIÓN
+
+Esta es una maqueta funcional para probar filas, personajes y experiencia de sala. No vincula las cuentas de Alpha Arcade ni usa Firebase, NFT, Privy o descuentos reales. Cámara de movimiento, lectura de QR y realidad aumentada comercial son funciones diferentes. Las dos primeras se incluyen en la demo. La tercera se describe en el estudio.
+El piloto público necesitará sesión autenticada y permisos de estación, códigos rotativos, validación y moderación de alias, límites de tráfico, confirmación de entrega y resultados idempotentes. Migrar el estado al proyecto Firebase aislado y probar la limpieza de datos, los teléfonos en varias redes, el mando y la cámara reales. No entregar descuentos ni recompensas de valor con la puntuación del prototipo.
+
+ARCHIVOS
+
+art.js contiene personajes, mascotas y escenarios dibujados con código.
+play.js contiene Cazaluces y los controles. plaza.js controla turnos, luces y los videos.
+edit.js comparte el editor. phone.html y phone.js implementan el pase de visitante.
+server.cjs mantiene salas temporales en memoria. No requiere npm install.
+qr.js contiene qrcode-generator, de Kazuhiko Arase, con su licencia MIT incluida.
+

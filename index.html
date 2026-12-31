@@ -1,21 +1,53 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arcade Welcome Trip — Event Operations & Zero-Standing Data Platform</title>
-    <meta name="description" content="Modular event accreditation, 60FPS HTML5 retro arcade engine, verifiable prize tombola, reactive live display, PNG certificate generator, and AES-GCM Zero-Standing Data vault." />
-    <meta property="og:title" content="Arcade Welcome Trip — Event Operations & Zero-Standing Data Platform" />
-    <meta property="og:description" content="Modular event accreditation, 60FPS HTML5 retro arcade engine, verifiable prize tombola, reactive live display, PNG certificate generator, and AES-GCM Zero-Standing Data vault." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
-
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Plaza · Arcade Welcome Trip</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main class="station">
+<header>
+<div class="brand"><i aria-hidden="true"></i><div><small>ALPHA ARCADE</small><h1>Welcome Trip</h1></div></div>
+<div class="location"><b id="titlePlace">Feria de El Tabo</b><span id="sceneName">Caleta al atardecer</span></div>
+<div class="tools"><button id="next" title="Cambiar escenario">Paisaje ↻</button><button id="config">Estación</button><button id="full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button></div>
+</header>
+<section class="layout">
+<div class="mainpanel">
+<div class="screen">
+<canvas id="world" width="960" height="540" aria-label="Plaza virtual con personajes"></canvas>
+<canvas id="game" width="960" height="540" aria-label="Cazaluces. Muévete con flechas, mando o puntero." hidden></canvas>
+<div id="headsup"><div class="mission"><div class="line"><b id="goalTitle">Encendamos el faro</b><strong id="goal"></strong></div><div class="progress"><div id="fill"></div></div></div><div class="live"><span></span><b id="visits"></b></div></div>
+<div id="notice" role="status"></div>
+<button id="exit" hidden>Salir · Esc</button>
+</div>
+<section id="turn">
+<button id="choose" title="Cambiar protagonista"><canvas id="portrait" width="100" height="100"></canvas><span><small id="pick">TU TURNO</small><strong id="alias"></strong><span id="record"></span></span><b>⌄</b></button>
+<div class="gameLabel"><small>★ WELCOME TRIP</small><b>Cazaluces</b><span>40 s · 1 jugador</span></div>
+<button class="primary" id="play">▶ Jugar</button>
+</section>
+</div>
+<aside>
+<div id="access" class="panel"><small id="status">ESTACIÓN LOCAL</small><h2 id="joinTitle">Entrá a la plaza</h2>
+<div id="qrBlock" hidden><a id="link" target="_blank" rel="noopener"><canvas id="qr"></canvas></a><div><b id="room"></b><p id="info"></p></div></div>
+<p id="local">Elegí un personaje para verlo llegar a la feria y jugar en pantalla.</p>
+<button id="join" class="secondary">＋ Agregar visitante</button></div>
+<div class="panel promo"><div class="line"><small>EN LA FERIA</small><span id="adNum"></span></div>
+<div class="advert"><canvas id="ad" width="480" height="270"></canvas><video id="movie" muted playsinline hidden></video></div>
+<div class="line end"><b id="adLabel">Ruta de artesanos</b><button id="adNext" aria-label="Siguiente anuncio">→</button></div></div>
+</aside>
+</section>
+<footer><span id="advice">Tocá un personaje para elegirlo · Flechas, mando, cámara o puntero</span><button id="quick">＋ Llegada al azar</button></footer>
+</main>
+<dialog id="settings"><div class="line"><h2>Estación de feria</h2><button data-close>✕</button></div>
+<label>Nombre del evento<input id="eventName" type="text" maxlength="32"></label>
+<div class="two"><label>Meta de luces<input id="limit" type="number" min="1" max="99999"></label><label>Paisajes<select id="rotation"><option value="30">Cada 30 segundos</option><option value="60">Cada minuto</option><option value="120">Cada 2 minutos</option><option value="0">Solo manual</option></select></label></div>
+<label><input type="checkbox" id="demoGuests"> Simular llegadas de visitantes</label>
+<p class="fine">El contador incluye a los seis anfitriones y a los visitantes simulados. Se conservan las luces, las marcas de anfitriones y el último pase local en este navegador. Al recargar se abre otra sala.</p>
+<button id="resetLight">Reiniciar la meta colectiva</button>
+<label>Videos de los puestos<input type="file" multiple accept="video/mp4,video/webm,video/*" id="files"></label>
+<p class="fine" id="fileInfo">Reproducción local en silencio. Usá MP4 o WebM. Los archivos se eligen de nuevo al recargar.</p>
+<div class="line"><button id="clearAd">Usar carteles</button><button class="primary" id="apply">Guardar</button></div></dialog>
+<dialog id="list"><div class="line"><h2>Elegí protagonista</h2><button data-close>✕</button></div><p class="fine">Los visitantes del celular aparecen primero. Tocá un nombre para darle el turno.</p><div id="guests"></div></dialog>
+<dialog id="custom"><div class="line"><h2>Tu personaje</h2><button data-close>✕</button></div><div id="creator"></div><button id="add" class="primary wide">Entrar a la feria</button></dialog>
+<dialog id="mode"><div class="line"><small>WELCOME TRIP / 01</small><button data-close>✕</button></div><h2>Cazaluces</h2><p id="intro"></p>
+<div class="two"><button id="standard" class="primary">Jugar ahora</button><button id="camera">Con cámara</button></div>
+<p class="fine">Movete con ← →, el dedo, el mouse o un control de PlayStation compatible. Para la cámara, mové una mano a la izquierda o la derecha. El video se procesa en este equipo.</p></dialog>
+<dialog id="summary"><small>RESULTADO DE PARTIDA</small><h2 id="result"></h2><p id="reward"></p><div class="two"><button id="again">Otra partida</button><button class="primary" id="back">Volver a la plaza</button></div></dialog>
+<script src="art.js"></script><script src="edit.js"></script><script src="play.js"></script><script src="qr.js"></script><script src="plaza.js"></script>
+</body></html>
