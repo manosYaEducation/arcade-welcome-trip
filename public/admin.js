@@ -287,6 +287,10 @@
   }
   $('storyArchive').onchange=()=>WTstory.render();
   $('storySave').onclick=()=>WTstory.download();
+  const reviewPilot=document.createElement('button');
+  reviewPilot.id='opsPilot';reviewPilot.className='secondary';reviewPilot.textContent='Medir el piloto';
+  $('storySave').after(reviewPilot);
+  reviewPilot.onclick=()=>window.open('piloto.html','_blank','noopener,noreferrer');
   $('opsExport').onclick=()=>{
     const s=stats(),rows=[['Indicador','Cantidad'],['Pases',s.n],['Activos',s.here.length],['En fila',s.turns],['Partidas de visitantes',s.games],['Sellos',s.stamps],['Luces de la feria',lights],['Meta de luces',settings.goal],['Pases que jugaron',s.all.filter(p=>p.plays||p.duoPlays).length]];
     rows.push(['Pases de dupla confirmados',s.all.filter(p=>p.duoPlays).length],['Pases con Brisa habilitada en la demo',s.all.filter(p=>p.best>=10||p.duoLights>=2).length],['Ensayo fuera del piloto',trial.local||trial.qr?1:0]);

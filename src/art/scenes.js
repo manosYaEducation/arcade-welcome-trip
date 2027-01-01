@@ -123,7 +123,19 @@ export function flightScene(c,s,player,kind,t,demo=false){
     for(let i=0;i<4;i++)prize(i===3?'shell':'star',540+101*i,240+sin(t+i*.71)*77,5);
     prize('cloud',746,400+sin(t)*12,7);
   } else for(const o of s.objects)prize(o.type,o.x,o.y,o.type==='cloud'?5:4);
-  hero(c,player,x-10*z,y-7*z,.72*z,t);
+    if(!demo&&s.route?.gate){
+      // Faro móvil con un aro abierto de píxeles a la altura de la entrega.
+      const {x:cx,y:cy}=s.route.gate;
+      halo(c,cx,cy,93,gold);
+      for(let i=0;i<32;i++){
+        const angle=i*Math.PI/16;
+        const px=cx+Math.cos(angle)*47,py=cy+sin(angle)*68;
+        rect(c,px-7,py-7,15,15,ink);
+        rect(c,px-4,py-4,9,9,(i+Math.floor(t*7))%4?gold:white);
+      }
+      sprite(c,'spark',cx,cy,4);
+    }
+    hero(c,player,x-10*z,y-7*z,.72*z,t);
   companion(c,kind,x,y+20*z,5*z,t);
   if(!demo){
     hud(c,(kind===5?'Brisa':'Rotor')+' · '+player.name,s.remaining,s.score);
@@ -131,7 +143,15 @@ export function flightScene(c,s,player,kind,t,demo=false){
       const v=PRIZES[s.hit],col=v>0?gold:pink;
       burst(c,x,y,s.flash/.45,col);tag(c,(v>0?'+':'')+v,x+115,y-45,col);
     }
-    tip(c,player.locale==='en'?'★  +1      Shell  +3      Cloud  −2':'★  +1      Conchita  +3      Nube  −2');
+    if(s.route){
+      const en=player.locale==='en',r=s.route;
+      const routeText=r.lights===3?(en?'All three beacons lit!':'¡Encendiste los tres faros!'):
+        r.flash>0?(en?'Beacon lit!':'¡Faro encendido!'):r.cargo?(en?'Fly through the gold ring':'Cruza el aro dorado'):
+        (en?'Pick up a shell':'Atrapa una conchita');
+      if(r.cargo)sprite(c,'shell',x-82,y,3);
+      if(r.flash>0&&r.lights<3)burst(c,x,y,r.flash/.9,gold);
+      tip(c,r.lights+'/3   ·   '+routeText,r.cargo||r.lights===3?gold:mint);
+    }else tip(c,player.locale==='en'?'★  +1      Shell  +3      Cloud  −2':'★  +1      Conchita  +3      Nube  −2');
   }
   c.restore();
 }

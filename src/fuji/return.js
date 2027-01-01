@@ -5,12 +5,21 @@ import {runGame} from '../app/play.js';
 import {eligible,requestGift,visit} from './fair.js';
 import {EXPLORER,inspect,signOrder,shortAddress,selectFuji,stamp} from './chain.js';
 import {$,write,configuration,feedback,explain} from './status.js';
+import {blockAt,flightCard,download} from '../pilot/cards.js';
 
 const canvas=$('board'),ctx=canvas.getContext('2d'),flight=freshFlight();
 const avatar={kind:1,name:'Pü',outfit:0,pet:-1,hat:false,lookCode:0,trail:false};
 const room=visit(),motion=matchMedia('(prefers-reduced-motion: reduce)');
 let config,session=null,owned=false,busy=false,run=null,frame=0,previous=0,seq=0,watch=0,detacher;
 const runtimeHash=__BRISA_RUNTIME_HASH__;
+let receiptReady=null,studySeq=0,lastBlock=null;
+function studyNotice(text){
+  $('studyStatus').hidden=!text;write('studyStatus',text);
+}
+function discard(){
+  studySeq++;receiptReady=null;$('flightProof').hidden=true;$('optIn').checked=false;
+  $('share').disabled=false;studyNotice('');
+}
 companion($('bird').getContext('2d'),5,39,31,3,.2);
 function paint(ms=0){
   if(run||document.hidden)return;
@@ -26,10 +35,13 @@ function render(){
   $('play').hidden=!!run;$('play').disabled=busy;
   $('pads').hidden=!run;document.body.classList.toggle('playing',!!run);
   $('external').hidden=!config?.contract||!!session||!$('privy').hidden;
+  $('study').hidden=!owned||!!run||!!receiptReady;
+  $('optIn').disabled=busy;
+  $('share').disabled=busy||!receiptReady;
   write('name',owned?'Pü + Brisa':'Pü + Rotor');
   write('play',owned?'Jugar con Brisa':'Jugar con Rotor');
   write('heading',owned?'¡Brisa volvió contigo!':room?'Llévate a Brisa':'Vuelve a volar con Brisa');
-  write('intro',owned?'Tu mascota está en Avalanche Fuji. Ya puedes volar sin abrir la sala de la feria.':
+  write('intro',owned?'Tu mascota está en Avalanche Fuji. Atrapa una conchita y atraviesa el aro dorado para encender cada uno de los tres faros.':
     room?'Confirma tu pase en este celular antes de salir de la feria. Después podrás jugar en otro equipo.':
     'Usa el mismo correo que en la feria. Si recibiste a Brisa en Avalanche Fuji, puedes jugar aquí aunque la sala ya esté cerrada.');
   cancelAnimationFrame(frame);paint();
@@ -39,6 +51,7 @@ function end(message){
 }
 function stopWatch(){clearTimeout(watch);watch=0}
 function clear(){
+  discard();lastBlock=null;
   ++seq;stopWatch();detacher?.();detacher=null;session=null;busy=false;owned=false;
   $('consent').checked=false;write('block','');write('holder','');$('holder').removeAttribute('title');write('method','');
   $('enter').hidden=!config?.appId||!$('privy').hidden;
@@ -81,7 +94,8 @@ async function refresh({play=false,until=0}={}){
   try{
     const proof=await lookup(own);
     if(seq!==id)return;
-    owned=proof.balance===1;
+    owned=proof.balance===1;lastBlock=proof.block;
+    if(!owned)discard();
     write('block',' · Bloque '+proof.block.toLocaleString('es-CL'));
     if(owned){
       $('consent').checked=false;
@@ -92,7 +106,7 @@ async function refresh({play=false,until=0}={}){
     }else if(until)feedback('No se confirmó la entrega antes del vencimiento. Consulta tu saldo y vuelve a solicitarla si la sala sigue abierta.');
     else feedback(room?'Aún no hay una Brisa en esta cuenta. Solicítala si ya ganaste en la estación.':
         'Saldo de esta cuenta en Fuji · 0 Brisas. Si ganaste en la feria, revisa tu correo y confirma que la entrega se haya realizado.');
-  }catch(error){if(seq===id){owned=false;write('block','');feedback(explain(error),'error')}}
+  }catch(error){if(seq===id){owned=false;discard();write('block','');feedback(explain(error),'error')}}
   finally{if(seq===id){busy=false;render();if(play&&owned)start()}}
 }
 async function claim(){
@@ -120,11 +134,44 @@ async function claim(){
   }catch(err){if(seq===id)feedback(explain(err),'error')}
   finally{if(seq===id){busy=false;$('consent').checked=false;render();if(until)refresh({until})}}
 }
+async function finishStudy(first,turn){
+  if(!Number.isSafeInteger(first)||!session||!owned||turn!==studySeq)return;
+  studyNotice('Comprobando el bloque final en Fuji…');
+  try{
+    const proof=await lookup(session);
+    if(turn!==studySeq)return;
+    if(proof.balance!==1||proof.block<=first)throw Error('window');
+    const block=await blockAt(proof.block);
+    if(turn!==studySeq)return;
+    receiptReady={holder:session.holder,contract:proof.contract,start:first,finish:block.number,reference:block.hash};
+    $('flightProof').hidden=false;studyNotice('');render();
+  }catch{if(turn===studySeq)studyNotice('No se pudo verificar el vuelo. Puedes seguir jugando sin compartirlo.')}
+}
+$('skipShare').onclick=()=>{if(!busy){discard();render()}};
+$('share').onclick=async()=>{
+  if(busy||!owned||!session||!receiptReady||run)return;
+  const card=receiptReady,id=seq,turn=studySeq;
+  busy=true;render();
+  try{
+    const provider=await session.provider();
+    if(seq!==id||turn!==studySeq)return;
+    const copy=await flightCard({...card,provider});
+    if(seq!==id||turn!==studySeq)return;
+    download(copy,'vuelo-privado-'+Date.now()+'.json');discard();
+    studyNotice('Comprobante descargado. Compártelo solo con el organizador si quieres participar.');
+  }catch(err){if(seq===id&&turn===studySeq)studyNotice(explain(err))}
+  finally{if(seq===id){busy=false;render()}}
+};
 function start(){
   if(run||busy)return;
   const kind=owned?5:2;
+  const first=owned&&$('optIn').checked?lastBlock:null;
+  discard();const turn=studySeq;
   run=runGame({canvas,game:'vuelo',players:[avatar],kind,mode:'keys',pads:[$('up'),$('down')],report:()=>{},
-    done:r=>end((kind===5?'Brisa':'Rotor')+' · '+r.score+' puntos'),abort:()=>end('Vuelo terminado.')});
+    done:r=>{
+      end((kind===5?'Brisa · '+r.beacons+'/3 faros':'Rotor')+' · '+r.score+' puntos');
+      if(r.finished&&r.withBrisa&&first!==null)finishStudy(first,turn);
+    },abort:()=>end('Vuelo terminado.')});
   render();canvas.focus({preventScroll:true});canvas.closest('.game').scrollIntoView({block:'center'});
 }
 $('play').onclick=()=>owned?refresh({play:true}):start();

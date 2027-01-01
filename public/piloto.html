@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#110d21">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.avax-test.network; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:">
+<title>Bitácora del piloto · Welcome Trip</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fuji.css">
+<link rel="stylesheet" href="piloto.css">
+<script type="module" src="js/piloto.js"></script>
+</head>
+<body>
+<header>
+  <a href="arcade.html" class="brand"><canvas id="bird" width="80" height="62" aria-hidden="true"></canvas><span><small>ALPHA ARCADE</small>Welcome Trip</span></a>
+  <a href="fuji.html">Probar los pases en Fuji ↗</a>
+</header>
+<main>
+  <section class="hero">
+    <small class="eyebrow">FERIA <span>✦</span> SEGUIMIENTO DE SIETE DÍAS</small>
+    <h1>¿Qué pasa después de la feria?</h1>
+    <p>Compara las partidas con los canjes y los regresos voluntarios. Las metas son una propuesta del equipo para el piloto en Chile.</p>
+    <div class="bar"><label class="file primary">Cargar cierre de sala<input id="closure" type="file" accept=".json,application/json"></label>
+      <button id="example">Probar con un ensayo</button></div>
+    <p id="notice" role="status" aria-live="polite">En la estación, abre Administrar y descarga el Historial JSON de una sala cerrada. Los archivos se procesan en tu navegador.</p>
+  </section>
+  <section class="meter" aria-labelledby="purpose">
+    <div class="bar row"><small id="purpose">METAS DEL PILOTO</small><b id="mode">Sin datos</b></div>
+    <div class="metric">
+      <div><h2>Pases que jugaron</h2><span>Terminaron al menos una partida</span></div>
+      <div><strong id="completedPasses">—</strong> / 50</div>
+      <progress id="completedPassesBar" max="50" value="0" aria-label="Pases con partida completa"></progress>
+    </div>
+    <div class="metric">
+      <div><h2>Canjes en Fuji</h2><span>Billeteras con una entrega verificada</span></div>
+      <div><strong id="verifiedClaims">—</strong> / 15</div>
+      <progress id="verifiedClaimsBar" max="15" value="0" aria-label="Canjes verificados"></progress>
+    </div>
+    <div class="metric">
+      <div><h2>Vuelos de regreso</h2><span>Billeteras del grupo con declaración firmada</span></div>
+      <div><strong id="returningSigners">—</strong> / 5</div>
+      <progress id="returningSignersBar" max="5" value="0" aria-label="Regresos declarados"></progress>
+    </div>
+    <p id="window">El guion indica que falta evidencia. Una simulación no aporta canjes ni regresos.</p>
+  </section>
+  <section id="overview" class="rowWide" hidden>
+    <h2>Lo que pasó en la estación</h2>
+    <dl id="data"></dl>
+    <p id="interpret"></p>
+  </section>
+  <section id="people" class="card" hidden>
+    <small>01 / ENCUENTROS</small>
+    <h2>¿Conociste a tu dupla aquí?</h2>
+    <p>Pregunta solo si ambas personas quieren participar. Cuenta una respuesta por ronda con dos pases. No escribas nombres. Deja en blanco cada par de cifras que no hayas medido.</p>
+    <label>Duplas que respondieron<input id="asked" type="number" min="0" step="1" inputmode="numeric" autocomplete="off"></label>
+    <label>Duplas que se conocieron aquí<input id="met" type="number" min="0" step="1" inputmode="numeric" autocomplete="off"></label>
+    <label>Duplas observadas desde el inicio<input id="observed" type="number" min="0" step="1" inputmode="numeric" autocomplete="off"></label>
+    <label>De ellas, primer pase en 15 s sin ayuda<input id="unaided" type="number" min="0" step="1" inputmode="numeric" autocomplete="off"></label>
+    <p id="social" role="status"></p>
+  </section>
+  <section id="followup" class="card" hidden>
+    <small>02 / DESPUÉS DEL CIERRE</small>
+    <h2>Verifica el regreso</h2>
+    <p>Selecciona en conjunto los comprobantes privados de canje y de vuelo de adultos que aceptaron participar. Usa una sola edición del contrato por piloto.</p>
+    <label class="file" id="pick">Elegir comprobantes JSON<input type="file" id="cards" multiple accept=".json,application/json"></label>
+    <p id="count">Hasta 100 archivos. Los vuelos siguen siendo voluntarios.</p>
+    <button id="audit" disabled>Verificar en Fuji</button>
+    <p id="feedback" role="status"></p>
+    <small>Al verificar, el nodo de Avalanche recibe la dirección del contrato, las referencias de transacción y los números de bloque. Puede ver tu IP. Las firmas de vuelo se revisan localmente.</small>
+  </section>
+  <section id="output" class="rowWide bar" hidden>
+    <div><h2>Resumen para compartir</h2><p>Solo totales. Suprime los grupos pequeños antes de difundirlos si pueden identificar a alguien.</p></div>
+    <div class="bar"><button class="primary" id="save" disabled>Descargar resumen</button><button id="clear">Vaciar panel</button></div>
+  </section>
+  <details><summary>Cómo interpretar los números</summary>
+    <p>Un pase representa una inscripción en una sala. Una persona puede tener más de un pase o billetera. Un canje requiere un recibo exitoso del emisor esperado, el contrato configurado y una entrega durante la jornada. El cierre sirve de referencia local y no certifica asistencia física.</p>
+    <p>El regreso cuenta una vez por billetera con canje. Se coteja su declaración de vuelo con los bloques de Fuji después del cierre, entre el día 1 y el 7 según el calendario de Santiago. Terminar el juego habilita la descarga. La firma acredita control de la cuenta. La jugabilidad efectiva requiere observación o validación independiente.</p>
+    <p>Este panel no guarda archivos ni envía informes a un servidor. Cierra el panel para liberar la sesión y elimina las copias privadas al terminar la revisión. Conserva solo el resumen sin firmas, direcciones, correos ni identificadores.</p>
+  </details>
+</main>
+<footer><span>Welcome Trip 1.5 · Laboratorio</span><a href="entregas.html">Entregas de Brisa ↗</a></footer>
+</body>
+</html>

@@ -2,6 +2,7 @@ import {formatEther,keccak256} from 'ethers';
 import {account,shortAddress,stamp,verifyOrder,selectFuji,prepareDelivery,quote,submit,confirm,inspect,NETWORK,EXPLORER,requireState} from './chain.js';
 import {pending,recheck} from './fair.js';
 import {configuration,$,write,feedback,explain} from './status.js';
+import {claimCard,download} from '../pilot/cards.js';
 
 const runtimeHash=__BRISA_RUNTIME_HASH__,initHash=__BRISA_INIT_HASH__;
 const storage='wt:brisa:receipt:v1',issued='wt:brisa:issuer:v1';
@@ -9,6 +10,15 @@ const mode=location.hash.match(/^#([A-Z2-9]{6})(\/qr)?$/);
 const room=mode?{code:mode[1],qr:!!mode[2]}:null;
 if(mode)history.replaceState(null,'',location.pathname);
 let config,operator,work,ticket,busy=false,provider,deployed;
+let lastClaim;
+function resetClaim(){
+  lastClaim=null;$('study').hidden=true;$('studyConsent').checked=false;$('claimCard').disabled=true;
+}
+$('studyConsent').onchange=()=>$('claimCard').disabled=!lastClaim||!$('studyConsent').checked;
+$('claimCard').onclick=()=>{
+  if(!lastClaim||!$('studyConsent').checked||busy)return;
+  download(lastClaim,'canje-privado-'+Date.now()+'.json');resetClaim();
+};
 const get=(store,key)=>{try{return JSON.parse(store.getItem(key))}catch{return null}};
 function save(store,key,value){try{store.setItem(key,JSON.stringify(value))}catch{}}
 function render(){
@@ -34,6 +44,7 @@ function showTx(hash){
   $('out').hidden=false;$('tx').href=EXPLORER+'/tx/'+hash;
 }
 function resetWallet(){
+  resetClaim();
   operator=null;work=null;$('agree').checked=false;$('list').replaceChildren();
   feedback('La billetera cambió. Vuelve a conectar en Fuji.');render();
 }
@@ -84,6 +95,7 @@ async function normalize(detail){
   return {tx,delivery:{holder:msg.titular,contract,pass:msg.pase}};
 }
 async function review(detail){
+  resetClaim();
   feedback('Verificando red, contrato y comisión de prueba…');
   const {tx,delivery}=await normalize(detail);
   const cost=await quote(tx);
@@ -102,7 +114,7 @@ async function sign(){
   const {tx}=await normalize(current.detail);
   requireState(work===current&&$('agree').checked&&JSON.stringify(current.tx)===JSON.stringify(tx),'changed');
   const hash=await submit(provider,tx);
-  ticket={operator:tx.from,delivery:current.delivery,hash};
+  ticket={operator:tx.from,delivery:current.delivery,hash,trial:room?.qr!==false};
   save(sessionStorage,storage,ticket);
   current.detail?.row.remove();
   work=null;$('agree').checked=false;showTx(hash);write('proof','');
@@ -124,7 +136,11 @@ async function checkReceipt(){
     write('proof','WT_BRISA_FUJI_ADDRESS = '+proof.contract);
     feedback('Contrato publicado en Fuji. Guarda la dirección y configura la Preview.','ok');
   }else{
-    write('proof','Bloque '+proof.block.toLocaleString('es-CL')+' · '+shortAddress(ticket.delivery.holder));
+    write('proof','Saldo confirmado en el bloque '+proof.block.toLocaleString('es-CL')+' · '+shortAddress(ticket.delivery.holder));
+    if(operator===ticket.operator&&proof.contract===config.contract){
+      lastClaim=claimCard(proof.contract,ticket.hash,ticket.trial!==false);
+      $('study').hidden=false;
+    }
     feedback('Entrega confirmada. La persona ya puede consultar su saldo desde otro dispositivo.','ok');
   }
   ticket=null;save(sessionStorage,storage,null);return true;

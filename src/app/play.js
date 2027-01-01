@@ -32,7 +32,7 @@ export function runGame({canvas,game,players,kind,mode,report,pads,done,abort,ro
   let camera,frame,last,dead=false,activeAt=performance.now();
   const online=room?new OnlineRound(room):null;
   let help=mode==='practice',withHelp=help,prevMessage='',lastDraw=0;
-  const duo=game==='duo',s=duo?freshDuo():freshFlight();
+  const duo=game==='duo',s=duo?freshDuo():freshFlight(Math.random,kind===5);
   const recording=duo&&!online&&mode==='keys'?recordDuo(s):null;
   function say(message){if(message!==prevMessage){report(message);prevMessage=message}}
   function stop(){
@@ -165,11 +165,13 @@ export function runGame({canvas,game,players,kind,mode,report,pads,done,abort,ro
       pads.forEach((b,i)=>b.classList.toggle('held',i?lower:up));
       stepFlight(s,{dir:Number(lower)-Number(up),target},dt,beep);
       flightScene(ctx,s,players[0],kind,t);
-      say('Sube y baja para juntar estrellas y conchitas. Esquiva los nubarrones.');
+      say(!s.route?'Sube y baja para juntar estrellas y conchitas. Esquiva los nubarrones.':
+        s.route.lights===3?'¡Los tres faros están encendidos!':s.route.cargo?
+          'Cruza el aro dorado para encender el faro.':'Atrapa una conchita para llevar la luz al faro.');
     }
     if(now-activeAt>14000&&(!camera||camera.detector))say('Mueve los controles. El turno se libera en '+Math.max(0,Math.ceil(IDLE-(now-activeAt)*.001))+' s.');
     if(s.finished)finish({score:s.score,finished:true,beams:s.beams,passes:s.passes,
-      record:s.record,firstPassSeconds:s.firstPassSeconds,buttons:recording?.export(),
+      record:s.record,firstPassSeconds:s.firstPassSeconds,buttons:recording?.export(),beacons:s.route?.lights,
       practice:withHelp,withBrisa:!duo&&kind===5,mode});
   }
   frame=requestAnimationFrame(animate);

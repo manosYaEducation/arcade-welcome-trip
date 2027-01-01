@@ -3,6 +3,8 @@ import {Wallet} from 'ethers';
 import {SignJWT,generateKeyPair} from 'jose';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import fs from 'node:fs';
+import {parseCard} from '../src/pilot/cards.js';
 import {RPC} from '../src/fuji/chain.js';
 import {createAPI,settings} from '../src/fuji/identity.js';
 import {sandbox} from './fixture-chain.mjs';
@@ -110,6 +112,12 @@ export async function makeStand(origin){
     await page.check('#agree');await page.click('#sign');
     await page.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('Entrega confirmada'));
     assert.equal(chain.receipts.size,2);
+    assert.equal(await page.isDisabled('#claimCard'),true);
+    await page.check('#studyConsent');
+    const copy=page.waitForEvent('download');await page.click('#claimCard');
+    const issued=JSON.parse(fs.readFileSync(await (await copy).path(),'utf8'));
+    assert.equal(issued.trial,true);assert.equal(parseCard(issued,contract).kind,'claim');
+    assert.ok(chain.receipts.has(issued.transaction));outcome.trialReceiptLabelled=true;
     await page.click('#refresh');await page.click('#list button');
     await page.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('ya recibió'));
     assert.equal(chain.receipts.size,2);
@@ -141,6 +149,35 @@ export async function makeStand(origin){
           });
           await p.screenshot({path:'artifacts/brisa-ensayo-retorno.png',fullPage:true});
           await p.click('#play');await p.waitForSelector('#pads');await p.click('#up');await p.click('#stop');
+          assert.equal(await p.isVisible('#flightProof'),false);
+          if(process.env.WT_STUDY_TEST==='1'){
+            chain.mine(86400);
+            await p.locator('#study summary').click();
+            await p.check('#optIn');
+            await p.click('#play');await p.waitForSelector('#pads');await p.click('#stop');
+            assert.equal(await p.isVisible('#flightProof'),false);
+            assert.equal(await p.isChecked('#optIn'),false);
+            await p.check('#optIn');await p.click('#play');await p.waitForSelector('#pads');
+            const begin=Date.now();
+            await p.evaluate(()=>{
+              const timer=setInterval(()=>{
+                if(document.getElementById('pads').hidden){clearInterval(timer);return}
+                window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowDown'}));
+                window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowDown'}));
+              },1750);
+            });
+            chain.mine(31);
+            await p.waitForSelector('#share:enabled',{timeout:62000});
+            outcome.flightSeconds=(Date.now()-begin)/1000;
+            assert.ok(outcome.flightSeconds>=29);
+            assert.equal(outcome.signatureCount,1);
+            const download=p.waitForEvent('download');await p.click('#share');
+            const data=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+            assert.equal(data.kind,'flight');assert.equal(parseCard(data,contract).holder,user.address);
+            assert.equal(await p.isVisible('#flightProof'),false);
+            assert.doesNotMatch(JSON.stringify(data),/email|visitor|did:|score|uid|room/i);
+            outcome.voluntaryFlightVerified=true;
+          }
           outcome.recoveredAfterClose=true;
           denyRpc=true;await p.click('#refresh');
           await p.waitForFunction(()=>document.querySelector('#feedback').dataset.state==='error');
@@ -158,7 +195,8 @@ export async function makeStand(origin){
       }finally{await ctx.close()}
     }
     assert.equal(outcome.returningFirebase,0);assert.ok(outcome.returningRequests>0);
-    assert.equal(outcome.created,1);assert.equal(outcome.issueCount,1);assert.equal(outcome.signatureCount,1);
+    assert.equal(outcome.created,1);assert.equal(outcome.issueCount,1);
+    assert.equal(outcome.signatureCount,outcome.voluntaryFlightVerified?2:1);
   }
   return {hook,deploy,deliver,request,returning,outcome};
 }

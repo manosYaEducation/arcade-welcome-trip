@@ -16,6 +16,11 @@ export async function sandbox({chainId=CHAIN,createdAt=Math.floor(Date.now()/100
     runtimeHash=keccak256('0x'+artifact.evm.deployedBytecode.object);
   const address=v=>Address.fromString(v);
   let height=1,now=createdAt;
+  const headers=new Map();
+  function header(){
+    if(!headers.has(height))headers.set(height,{number:toQuantity(height),timestamp:toQuantity(now),hash:keccak256(randomBytes(32))});
+    return headers.get(height);
+  }
   const signer=Wallet.createRandom(),receipts=new Map();
   async function transact({to,from=signer.address,data},read=false){
     const caller=address(from);
@@ -30,9 +35,11 @@ export async function sandbox({chainId=CHAIN,createdAt=Math.floor(Date.now()/100
     }
     if(read)return answer;
     const tx=keccak256(randomBytes(32));
-    const receipt={status:'0x1',from,to:to||null,blockNumber:toQuantity(height++),transactionHash:tx,
+    const mined=header();
+    const receipt={status:'0x1',from,to:to||null,blockNumber:toQuantity(height++),blockHash:mined.hash,transactionHash:tx,
       gasUsed:toQuantity(result.execResult.executionGasUsed),contractAddress:result.createdAddress?.toString()||null,
-      logs:(result.execResult.logs||[]).map(([addr,topics,b])=>({address:bytesToHex(addr),topics:topics.map(x=>bytesToHex(x)),data:bytesToHex(b)}))};
+      logs:(result.execResult.logs||[]).map(([addr,topics,b])=>({address:bytesToHex(addr),blockHash:mined.hash,blockNumber:mined.number,
+        transactionHash:tx,removed:false,topics:topics.map(x=>bytesToHex(x)),data:bytesToHex(b)}))};
     receipts.set(tx,receipt);return tx;
   }
   async function rpc(method,params=[]){
@@ -41,6 +48,7 @@ export async function sandbox({chainId=CHAIN,createdAt=Math.floor(Date.now()/100
       case 'eth_getCode':return bytesToHex(await vm.stateManager.getContractCode(address(params[0])));
       case 'eth_call':return transact(params[0],true);
       case 'eth_blockNumber':return toQuantity(height);
+      case 'eth_getBlockByNumber':return BigInt(params[0])===BigInt(height)?header():headers.get(Number(BigInt(params[0])))??null;
       case 'eth_getBalance':return toQuantity(100000000000000000n);
       case 'eth_gasPrice':return '0x3b9aca00';
       case 'eth_estimateGas':return params[0].to?'0x30d40':'0x1e8480';
@@ -64,5 +72,6 @@ export async function sandbox({chainId=CHAIN,createdAt=Math.floor(Date.now()/100
       return rpc(method,params);
     }};
   }
-  return {rpc,abi,code,runtimeHash,as,signer,receipts,transact,at:n=>{now=n}};
+  return {rpc,abi,code,runtimeHash,as,signer,receipts,transact,at:n=>{now=n},
+    mine:n=>{header();height++;now+=n;return header()}};
 }

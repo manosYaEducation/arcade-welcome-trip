@@ -6,11 +6,13 @@ const origin=process.env.WT_DEMO_URL;
 if(!/^https:\/\/arcade-welcome-trip-[a-z0-9]+-alphadocere-gmailcoms-projects\.vercel\.app$/.test(origin))throw Error('Solo Preview de laboratorio');
 const sources=['index.html','phone.html','arcade.html','fuji.html','fuji.css','js/fuji.js','js/ensayo.json','js/contratos.txt',
   'brisa.html','entregas.html','brisa.css','js/brisa.js','js/entregas.js','js/privy/privy.js','js/BrisaFuji.json','js/BrisaFuji.sol.txt',
+  'piloto.html','piloto.css','js/piloto.js','qr.js',
+  'demo.html','demo.css','js/demo.js',
   'js/arcade.js','bridge.js','activity.js','admin.js','story.js','launcher.js','plaza.js','phone.js','passport.js','evm.js'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Git normaliza a LF algunos recursos existentes de la carpeta de publicación en Windows.
 // Aceptar esa diferencia solo para los bytes ya registrados de la misma Preview.
-const record=new URL('../evidence/1.4/preview-assets.json',import.meta.url);
+const record=new URL('../evidence/1.5/preview-assets.json',import.meta.url);
 const evidence=fs.existsSync(record)?JSON.parse(fs.readFileSync(record,'utf8')):{};
 const files=[];
 async function download(path){

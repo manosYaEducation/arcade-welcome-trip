@@ -49,7 +49,7 @@ export async function signOrder({provider,contract,code,uid,holder,now=stamp()})
 
 let next=0;
 export async function rpc(method,params=[]){
-  requireState(['eth_chainId','eth_getCode','eth_call','eth_getTransactionReceipt','eth_blockNumber','eth_estimateGas','eth_getBalance','eth_gasPrice'].includes(method),'method');
+  requireState(['eth_chainId','eth_getCode','eth_call','eth_getTransactionReceipt','eth_blockNumber','eth_getBlockByNumber','eth_estimateGas','eth_getBalance','eth_gasPrice'].includes(method),'method');
   const id=++next;
   const res=await fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
     credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify({jsonrpc:'2.0',id,method,params})});

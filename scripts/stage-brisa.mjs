@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 // Una carpeta nueva en cada ejecución. Sin tokens, copia del repositorio ni datos de pruebas.
-const root=fs.mkdtempSync(path.resolve('artifacts','preview-14-'));
+const root=fs.mkdtempSync(path.resolve('artifacts','preview-15-'));
 const copy=name=>{
   assert(!/(^|\/)(?:\.|node_modules)|\.(?:key|pem|log|map)$/.test(name),'Ruta no pública');
   assert(fs.statSync(name).isFile()&&!fs.lstatSync(name).isSymbolicLink());
@@ -34,6 +34,6 @@ for(const file of fs.readdirSync(root,{recursive:true,withFileTypes:true})){
   assert(!/-----BEGIN (?:EC |RSA |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{32,}|#(?:dupla|vuelo)=[0-9a-f]{32}|visitor@example\.invalid|window\.testSession\s*\(/.test(bytes.toString('latin1')),file.name);
   hashes.push([path.relative(root,f).replaceAll('\\','/'),createHash('sha256').update(bytes).digest('hex')]);
 }
-fs.writeFileSync('artifacts/preview14-manifest.json',JSON.stringify(hashes.sort(),null,2)+'\n');
-fs.writeFileSync('artifacts/preview14-path.txt',path.relative(process.cwd(),root));
+fs.writeFileSync('artifacts/preview15-manifest.json',JSON.stringify(hashes.sort(),null,2)+'\n');
+fs.writeFileSync('artifacts/preview15-path.txt',path.relative(process.cwd(),root));
 console.log('Preview',path.basename(root),'·',hashes.length,'archivos revisados');
