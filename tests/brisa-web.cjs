@@ -12,15 +12,19 @@ lab(async({base,browser})=>{
    errors(p,errorsSeen);p.setDefaultTimeout(18000);
    const requests=[];
    p.on('request',r=>requests.push(new URL(r.url())));
-   const response=p.waitForResponse(r=>r.url()===target+'/api/brisa');
-   await p.goto(target+'/brisa.html');
-   const res=await response;
+   const started=Date.now();
+   const [res]=await Promise.all([
+     p.waitForResponse(r=>r.url()===target+'/api/brisa'),
+     p.goto(target+'/brisa.html')
+   ]);
    assert.equal(res.status(),200);
    const config=await res.json();
    assert.deepEqual(Object.keys(config).sort(),['appId','chain','clientId','contract','version']);
    assert.equal(config.chain,43113);
    assert.match(res.headers()['cache-control'],/no-store/);
    await p.waitForFunction(()=>document.querySelector('#enter').hidden||!document.querySelector('#enter').disabled);
+   const usableMs=Date.now()-started,apiMs=Math.round(res.request().timing().responseEnd);
+   console.log('Ancho',width,'· navegación y configuración',usableMs,'ms · API',apiMs,'ms');
    if(!config.appId){assert.equal(await p.isVisible('#enter'),false);assert.match(await p.textContent('#setup'),/pendiente/)}
    assert.equal(await p.textContent('#play'),'Jugar con Rotor');
    const shape=await p.evaluate(()=>({page:document.documentElement.scrollWidth,width:innerWidth}));
@@ -38,7 +42,7 @@ lab(async({base,browser})=>{
      await p.goto(target+'/arcade.html');await p.click('#wt-pass');
      await p.click('#wt-myBrisa');await p.waitForURL(target+'/brisa.html');
    }
-   screens.push({width,height,overflow:false,rotorFlight:true,emailConfigured:!!config.appId,contractConfigured:!!config.contract});
+   screens.push({width,height,usableMs,apiMs,overflow:false,rotorFlight:true,emailConfigured:!!config.appId,contractConfigured:!!config.contract});
    await p.close();
  }
  const post=await browser.newPage();

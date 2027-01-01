@@ -1,0 +1,26 @@
+{
+  "scope": "synthetic engine runs. No visitors or measured difficulty",
+  "seeds": 5000,
+  "flights": 15000,
+  "trackingBrisaByLights": [
+    0,
+    0,
+    0,
+    5000
+  ],
+  "stationaryBrisaByLights": [
+    5000,
+    0,
+    0,
+    0
+  ],
+  "sameInputsAsRotor": 5000,
+  "scoreDifferences": 0,
+  "stepMs": [
+    50,
+    80,
+    120,
+    160,
+    200
+  ]
+}

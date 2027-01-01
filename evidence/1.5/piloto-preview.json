@@ -1,0 +1,33 @@
+{
+  "scope": "preview",
+  "mode": "automated test only, simulated closure, RPC and wallets",
+  "publicClaims": 0,
+  "participants": 0,
+  "testDataSeparated": true,
+  "syntheticCohort": {
+    "verifiedClaims": 1,
+    "returningSigners": 1,
+    "signedReturnRate": 100,
+    "observationWindowFinished": true,
+    "excludedFlights": 4,
+    "duplicateReceipts": 2
+  },
+  "readMethods": [
+    "eth_chainId",
+    "eth_blockNumber",
+    "eth_getCode",
+    "eth_call",
+    "eth_getBlockByNumber",
+    "eth_getTransactionReceipt"
+  ],
+  "testedWidths": [
+    320,
+    390,
+    875,
+    1320
+  ],
+  "guestExternalCalls": 0,
+  "browserStorage": 0,
+  "personalFieldsExported": 0,
+  "errors": 0
+}

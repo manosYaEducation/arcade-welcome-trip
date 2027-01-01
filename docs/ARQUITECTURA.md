@@ -1,5 +1,55 @@
 # Arquitectura de Welcome Trip
 
+## Pruebas de contrato y retorno de la versión 1.5
+
+La [demo](REVIEW-1.5.md) ofrece dos experimentos separados. El servidor recalcula botones de una ronda sintética con `POST /api/replay`. El navegador usa un contrato temporal dentro de `eth_call` contra el nodo público de Fuji. La aprobación del organizador y el canje de una edición persistente siguen otro recorrido. No existe una solicitud automática de emisión desde la portada.
+
+```mermaid
+sequenceDiagram
+    actor V as Visitante
+    participant N as Navegador de juego
+    participant F as Nodo Fuji
+    participant A as Administrador
+    participant P as Panel local
+    V->>N: Probar dos pases ficticios
+    N->>F: eth_chainId y último bloque
+    N->>F: eth_call con EnsayoPiloto en el bloque elegido
+    F-->>N: Huellas, saldos y controles negativos
+    Note over N,F: Se descartan las escrituras. No se crea ningún derecho.
+    N-->>V: Brisa en A y Rotor en B
+    opt Piloto real tras configurar cuenta y contrato
+        Note over V,A: Canje en sala abierta según RECUPERACION.md
+        A->>F: Entrega de la edición con permiso del participante
+        F-->>A: Recibo y evento Entregada
+        opt Consentimiento para la medición
+            A->>P: Archivo privado de canje
+        end
+        A->>P: Cierre local de la jornada
+        V->>N: Volver con la misma cuenta y sala cerrada
+        N->>F: Comprobar red, código, emisor, dominio y saldo
+        F-->>N: Saldo y bloque
+        V->>N: Jugar el vuelo de 30 segundos
+        opt Participación voluntaria
+            N->>F: Volver a leer saldo y bloque
+            V->>N: Firmar VueloTerminado fuera de la cadena
+            N-->>V: Descargar archivo privado
+            V->>A: Compartir archivo si lo desea
+            A->>P: Seleccionar todos los archivos autorizados
+            P->>F: Consultar recibos, contrato y cabeceras de bloques
+            P->>P: Verificar firmas, deduplicar y calcular fechas en Santiago
+            P-->>A: Totales para revisión interna
+        end
+    end
+```
+
+El diagrama describe la lógica. Los comprobantes se manejan como archivos privados, sin un servicio de carga o envío automático. La ventana D1 a D7 usa fechas de calendario de Santiago y exige un inicio posterior al cierre. Una declaración firmada puede referirse a bloques del pasado. Por eso la pauta de terreno separa declaraciones de vuelos corroborados.
+
+- [Prueba de solo lectura](../src/sdk/pilot-proof.js) y [contrato de ensayo](../contracts/EnsayoPiloto.sol).
+- [Formato de comprobantes](../src/pilot/cards.js), [validación del cierre](../src/pilot/closure.js) y [resumen](../src/pilot/study.js).
+- [Vista de operación](../public/piloto.html) y [protocolo de la jornada](PILOTO-1.5.md).
+
+## Base de las versiones anteriores
+
 La [secuencia de la versión 1.4](RECUPERACION.md) separa tres comprobaciones. El servidor reconoce la cuenta de Privy, la estación verifica el pase de la feria y [el contrato de Brisa](BRISA-FUJI.md) registra el derecho de la billetera con autorización del emisor. Al volver, el segundo juego comprueba la sesión y el saldo sin abrir la sala. Ni el jugador invitado ni el proyector necesitan descargar el SDK de correo.
 
 La base jugable conserva estos cuatro flujos. El [anexo de la versión 1.2](VERSION-1.2.md) cubre la ruta de puestos y la autorización temporal entre equipos. La [versión 1.3](VERSION-1.3.md) agrega los diagramas de la dupla móvil, la reconstrucción de una ronda y el ensayo en Fuji.

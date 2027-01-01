@@ -1,6 +1,16 @@
 # Reglas internas de seguridad y privacidad
 
-Aplican al modo invitado, la plaza, los ensayos y el piloto voluntario 1.4. El piloto admite únicamente AVAX de prueba en Fuji. No hay ventas ni premios convertibles en dinero.
+Aplican al modo invitado, la plaza, los ensayos y el piloto voluntario. El piloto admite únicamente AVAX de prueba en Fuji. No hay ventas ni premios convertibles en dinero.
+
+## Seguimiento voluntario 1.5
+
+- Mantén el acceso de invitado y la entrega separados de la medición. El canje es opcional y el uso de comprobantes privados requiere un consentimiento adicional de participantes adultos. El panel solo sirve para revisar archivos. No entrega mascotas ni controla la sala.
+- `/demo.html` usa una secuencia sintética de botones como ejemplo. `/fuji.html` usa un firmante descartable sin fondos, solo por una llamada. El nodo público puede ver la IP y el mensaje sintético. No considerar ningún resultado de estas vistas para el piloto.
+- El emisor de la edición es de confianza explícita. Comprobar su dirección, la red y el bytecode desde una fuente independiente antes del evento. Revisar cada entrega fuera del proyector. El recálculo de botones es opcional y no autoriza una transacción. El vínculo de una partida validada con la autorización de canje queda pendiente. No automatizar la firma.
+- Un comprobante de canje apunta a una transacción pública. La firma de vuelo EIP-712 usa el dominio `Welcome Trip - Vuelo`, distinto de `Welcome Trip` en la entrega. El mensaje de vuelo no puede consumirse como autorización de canje. Su firma permite recuperar una dirección. Tratar los dos archivos como información privada. Nunca cargarlos en GitHub, el directorio público de Vercel o el formulario de un grant.
+- Los bloques de un vuelo no son un certificado de hora de firma. La verificación no descarta una declaración sobre bloques pasados. Informar aparte los regresos que cuenten con corroboración de juego. El cierre de sala y la marca de ensayo son datos locales que admiten modificación. Operar una sola edición por piloto y evitar cierres simultáneos.
+- Para revisar una cohorte se consultan el contrato, transacciones y bloques en un nodo público que puede ver la IP del administrador. Los archivos completos y las firmas de regreso se procesan en el navegador. El resumen contiene solo cifras, con riesgo de reidentificación en grupos pequeños. Revisarlas antes de difundir y eliminar las copias privadas de acuerdo con el plazo informado.
+- Ver el [procedimiento de medición, retiro y publicación](docs/PILOTO-1.5.md). La edad y el consentimiento se confirman con el operador. Una casilla por sí sola no verifica la edad.
 
 ## Piloto 1.4
 

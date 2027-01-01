@@ -1,0 +1,29 @@
+{
+  "scope": "synthetic buttons against the preview replay API",
+  "liveVisitors": 0,
+  "round": {
+    "version": 1,
+    "ticks": 2700,
+    "score": 710,
+    "passes": 19,
+    "beams": 9,
+    "record": 19,
+    "goal": true,
+    "firstWithin15": true
+  },
+  "mismatchedScoreRejected": true,
+  "unrequestedCalls": 0,
+  "localStorageItems": 0,
+  "widths": [
+    320,
+    390,
+    768,
+    900,
+    1366
+  ],
+  "languages": [
+    "es-CL",
+    "en"
+  ],
+  "errors": 0
+}

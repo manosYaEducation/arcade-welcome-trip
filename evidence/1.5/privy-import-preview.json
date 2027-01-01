@@ -1,0 +1,11 @@
+{
+  "scope": "preview",
+  "sdk": "@privy-io/react-auth",
+  "moduleLoaded": true,
+  "guestSdkRequests": 0,
+  "importedSdkFiles": 34,
+  "mounted": false,
+  "otpSent": false,
+  "realAccounts": 0,
+  "externalRequestsBlocked": 0
+}

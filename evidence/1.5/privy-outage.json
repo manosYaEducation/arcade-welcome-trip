@@ -1,0 +1,11 @@
+{
+  "scope": "local, real SDK, artificial app identifier, all external requests intercepted",
+  "loginAttempted": false,
+  "mounted": true,
+  "otpSent": false,
+  "contactedPrivy": false,
+  "guestStillPlayable": true,
+  "externalHostsBlocked": 2,
+  "notice": "slow",
+  "uncaughtErrors": 0
+}

@@ -1,10 +1,23 @@
-# Welcome Trip 1.4 · Alpha Arcade
+# Welcome Trip 1.5 · Alpha Arcade
 
 Una feria en la costa chilena. Dos personas se pasan una chispa, encienden el faro y se llevan a Brisa a otro juego. Hay modos en el mismo equipo, con invitación por enlace y de práctica. Se puede jugar sin billetera.
 
 ![Portada con dos personajes y un faro](docs/portada.png)
 
-## Probar la versión 1.4
+## Probar la versión 1.5
+
+[Demo en español](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/demo.html) · [English demo](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/demo.html?lang=en) · [Ensayo con dos celulares](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/?prueba=qr) · [Panel del piloto](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/piloto.html)
+
+1. En la demo selecciona **Verificar ronda de ejemplo**. El servidor recalcula 45 segundos de botones simulados. La prueba es independiente del canje.
+2. Abre **Probar a Brisa en Fuji** y compara dos pases ficticios. El nodo de Avalanche ejecuta el contrato de la edición piloto en una consulta de lectura y descarta el estado. Nadie recibe un activo con esta prueba.
+3. Vuela con el pase A. Arrastra el personaje para tomar una conchita y atravesar el aro dorado. Enciende tres faros antes de que se acaben los 30 segundos. Con el pase B juega con Rotor. Los puntos siguen las mismas reglas.
+4. En **Medir el piloto** carga el cierre de ejemplo. La herramienta distingue ensayos, duplas que se conocieron, intentos sin ayuda, recibos de canje y declaraciones de regreso entre los días 1 y 7.
+
+**Estado al 1 de enero de 2027.** El canje recuperable por correo requiere una aplicación activa en Privy y la firma del administrador para publicar el contrato en Fuji. El regreso tras el cierre se comprobó con credenciales y cadena de ensayo. Los 50 pases con una partida completa, 15 canjes y 5 regresos son objetivos para el piloto. Aún falta medirlos en terreno.
+
+La rama `feature/piloto-avalanche-1.5` parte de `feature/privy-1.4`. Revisa las [cinco evaluaciones internas](docs/EVALUACIONES-1.5.md), la [guía técnica en inglés](docs/REVIEW-1.5.md), la [pauta de terreno](docs/PILOTO-1.5.md) y las [pruebas de la versión](evidence/1.5/).
+
+## Historial de la versión 1.4
 
 [Abrir la estación con QR](https://welcome-trip-brisa-7p1fyx.vercel.app/?prueba=qr) · [Jugar sin cuenta](https://welcome-trip-brisa-7p1fyx.vercel.app/arcade.html) · [Volver con Brisa](https://welcome-trip-brisa-7p1fyx.vercel.app/brisa.html) · [Entregas del organizador](https://welcome-trip-brisa-7p1fyx.vercel.app/entregas.html)
 
@@ -40,9 +53,11 @@ Con **pnpm offline** se genera el HTML portátil en la carpeta de artefactos. Co
 
 ## Qué demuestra
 
+A partir de una copia de esta rama, `node scripts/verify-evidence.mjs` vuelve a compilar el contrato y recalcula la ronda sin conectarse a una red. Requiere instalar antes las dependencias. También revisa que los datos de prueba estén separados de las métricas de público.
+
 El pasaporte del juego usa un ERC-1155 en memoria. Al terminar una dupla con botones en el mismo equipo, se puede pedir al servidor que repita el cálculo sin recibir puntaje, perfil ni código de sala. La verificación es opcional.
 
-En [la prueba de Fuji](https://welcome-trip-brisa-7p1fyx.vercel.app/fuji.html), el nodo público de Avalanche ejecuta un ensayo desechable mediante `eth_call`. Un contrato emite una unidad a una cuenta ficticia y el segundo contrato lee dos saldos. Puedes comparar ambas respuestas en el juego y descargar el resultado. Cada ejecución descarta el estado. Esta prueba es independiente del piloto de acceso por correo y emisión en Fuji.
+En [la prueba de Fuji](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/fuji.html), el nodo público de Avalanche ejecuta un ensayo desechable mediante `eth_call`. El código exacto de BrisaFuji emite una unidad a una cuenta ficticia y el segundo contrato lee dos saldos. Puedes comparar ambas respuestas en el juego y descargar el resultado. Cada ejecución descarta el estado. Esta prueba es independiente del piloto de acceso por correo y emisión en Fuji.
 
 ## Documentación
 

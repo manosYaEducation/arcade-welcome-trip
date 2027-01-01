@@ -4,14 +4,18 @@ La copia para ejecución directa es el archivo portátil creado por `pnpm offlin
 
 ## Versiones
 
+Para retomar la versión actual usa `git clone -b feature/piloto-avalanche-1.5 Welcome-Trip-1.5.bundle bienvenida`. La carpeta de evidencia se encuentra en [evidence/1.5](../evidence/1.5/). Abre [la demo 1.5](https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app/demo.html) para revisar el producto sin crear una sala.
+
 Para recuperar la 1.4 desde el respaldo usa `git clone -b feature/privy-1.4 Welcome-Trip-1.4.bundle bienvenida`. La rama integrada incluye la etapa de contrato de `feature/brisa-fuji-1.4`. Consulta [los resultados](VERSION-1.4.md) y [los pasos de activación](RECUPERACION.md).
 
-### Publicar la Preview 1.4
+### Publicar la Preview 1.5
 
 1. En Node 24 con pnpm 11, instala con `pnpm install --frozen-lockfile --ignore-scripts`. Corre `pnpm qa` para compilar y verificar antes de preparar una distribución. Durante el desarrollo `pnpm build:game` recompila el juego y los contratos. `pnpm build:privy` fuerza una nueva compilación del módulo de correo. El comando completo `pnpm build` revisa las huellas de los insumos y los archivos de salida para reutilizar ese módulo si se mantiene intacto.
-2. Ejecuta `pnpm stage:lab`. La ubicación nueva se guarda en `artifacts/preview14-path.txt`. Revisa `artifacts/preview14-manifest.json`. Esa carpeta contiene recursos públicos, funciones empaquetadas de validación de cuenta y de partidas, configuración web y un manifiesto mínimo de Node. No subas todo `artifacts`.
+2. Ejecuta `pnpm stage:lab`. La ubicación nueva se guarda en `artifacts/preview15-path.txt`. Revisa `artifacts/preview15-manifest.json`. Esa carpeta contiene recursos públicos, funciones empaquetadas de validación de cuenta y de partidas, configuración web y un manifiesto mínimo de Node. No subas todo `artifacts`.
 3. Vincula solo la carpeta preparada a `arcade-welcome-trip-lab` y despliega en Preview. Comprueba `/api/brisa`, el dominio permitido en Privy y los dos flujos. Para operar, usa el mismo origen en la estación y en los celulares durante la jornada. Evita cambiar el contrato de una edición ya publicada.
 4. La versión portátil conserva la experiencia local. El correo requiere HTTPS, el servidor y Privy. El canje requiere una sala con conexión y la billetera del responsable en Fuji.
+
+La 1.5 agrega las entradas `demo.html` y `piloto.html`. Nunca incluyas comprobantes privados o exportaciones de público en el material de distribución. La evidencia pública incluye exclusivamente datos de ensayo y verificaciones de solo lectura.
 
 ### Versiones anteriores
 

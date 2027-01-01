@@ -1,5 +1,7 @@
 # Recuperar a Brisa desde otro dispositivo
 
+La [versión 1.5](PILOTO-1.5.md) conserva los pasos de activación de la 1.4. El comprobante de seguimiento por siete días se ofrece por separado y no se requiere para jugar. El origen de la Preview actual es `https://arcade-welcome-trip-o1ptvzxda-alphadocere-gmailcoms-projects.vercel.app`. Si se cambia de dominio, revisa la lista permitida de Privy antes de la siguiente jornada.
+
 La versión 1.4 conserva el modo invitado. El canje en Fuji es opcional y requiere una cuenta de juego, un resultado de una sala activa y confirmación del organizador. El visitante firma el consentimiento y el organizador cubre la comisión con AVAX de prueba.
 
 El saldo del contrato es independiente de la sala. Lo que vuelve desde otro equipo es Brisa. El apodo, el personaje, los objetos locales y el récord se mantienen en el dispositivo original. Una mascota obtenida antes de activar el contrato sigue siendo local. Si se cerró la sala sin una entrega confirmada, el acceso por correo no puede inventar ese saldo.

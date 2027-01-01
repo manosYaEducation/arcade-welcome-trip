@@ -1,0 +1,117 @@
+[
+  {
+    "label": "scripts/build.mjs",
+    "passed": true,
+    "ms": 138509
+  },
+  {
+    "label": "scripts/offline.mjs",
+    "passed": true,
+    "ms": 812
+  },
+  {
+    "label": "tests/*.test.mjs",
+    "passed": true,
+    "ms": 15104
+  },
+  {
+    "label": "tests/stress.mjs",
+    "passed": true,
+    "ms": 2442
+  },
+  {
+    "label": "tests/replay-stress.mjs",
+    "passed": true,
+    "ms": 1465
+  },
+  {
+    "label": "tests/qa-mural.cjs",
+    "passed": true,
+    "ms": 368
+  },
+  {
+    "label": "tests/qa-evm.cjs",
+    "passed": true,
+    "ms": 10210
+  },
+  {
+    "label": "tests/qa-editor.cjs",
+    "passed": true,
+    "ms": 13615
+  },
+  {
+    "label": "tests/simulator.cjs",
+    "passed": true,
+    "ms": 4361
+  },
+  {
+    "label": "tests/camera.cjs",
+    "passed": true,
+    "ms": 30103
+  },
+  {
+    "label": "tests/web.cjs",
+    "passed": true,
+    "ms": 41213
+  },
+  {
+    "label": "tests/prueba-proyector.cjs",
+    "passed": true,
+    "ms": 19354
+  },
+  {
+    "label": "tests/report.cjs",
+    "passed": true,
+    "ms": 10391
+  },
+  {
+    "label": "tests/fuji.cjs",
+    "passed": true,
+    "ms": 9273
+  },
+  {
+    "label": "tests/load-station.cjs",
+    "passed": true,
+    "ms": 6163
+  },
+  {
+    "label": "tests/lazy.cjs",
+    "passed": true,
+    "ms": 7340
+  },
+  {
+    "label": "tests/brisa-web.cjs",
+    "passed": true,
+    "ms": 17766
+  },
+  {
+    "label": "tests/brisa-return.cjs",
+    "passed": true,
+    "ms": 47049
+  },
+  {
+    "label": "tests/privy-sdk.cjs",
+    "passed": true,
+    "ms": 3773
+  },
+  {
+    "label": "tests/privy-outage.cjs",
+    "passed": true,
+    "ms": 17316
+  },
+  {
+    "label": "tests/beacon-stress.mjs",
+    "passed": true,
+    "ms": 2735
+  },
+  {
+    "label": "tests/study-browser.cjs",
+    "passed": true,
+    "ms": 10481
+  },
+  {
+    "label": "tests/review.cjs",
+    "passed": true,
+    "ms": 6483
+  }
+]

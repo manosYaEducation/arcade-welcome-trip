@@ -1,4 +1,6 @@
-# Evaluación de la propuesta de Welcome Trip
+# Evaluación inicial de la propuesta de Welcome Trip
+
+Esta página conserva la comparación de la 1.0 con la 1.2. Para el estado actual de la rama, revisa las [cinco evaluaciones de la versión 1.5](EVALUACIONES-1.5.md), las [pruebas de laboratorio](REVIEW-1.5.md) y la [pauta de terreno](PILOTO-1.5.md).
 
 ## Lectura de la convocatoria
 

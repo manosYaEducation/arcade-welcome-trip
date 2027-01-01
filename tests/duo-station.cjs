@@ -99,6 +99,7 @@ lab(async({browser,base})=>{
     await applicant.waitForURL((target||base)+'/brisa.html#canje');
     await stand.request(applicant);
     const opened=station.context().waitForEvent('page');
+    assert.equal(await station.textContent('#opsPilot'),'Medir el piloto');
     await station.click('#opsBrisa');
     const portal=await opened;
     portal.setDefaultTimeout(30000);

@@ -1,0 +1,21 @@
+{
+  "seed": 1605,
+  "synthetic": true,
+  "network": false,
+  "rounds": 2048,
+  "ticks": 2700,
+  "matched": 2048,
+  "goalMet": 1068,
+  "goalNotMet": 980,
+  "scoreDiscrepanciesRejected": 2048,
+  "fps": [
+    15,
+    24,
+    30,
+    60,
+    90,
+    120,
+    144,
+    165
+  ]
+}

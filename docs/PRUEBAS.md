@@ -1,5 +1,26 @@
 # Pruebas y criterios de aceptación
 
+## Corte de la versión 1.5
+
+A partir de una copia de esta rama, `node scripts/verify-evidence.mjs` vuelve a compilar el contrato y recalcula la ronda sin conectarse a una red. Requiere instalar antes las dependencias. También revisa que los datos de prueba estén separados de las métricas de público.
+
+El [informe técnico](REVIEW-1.5.md) documenta las condiciones de reproducción. La [evidencia de la rama](../evidence/1.5/) separa datos sintéticos, resultados de la Preview y lecturas reales de Fuji. Las pruebas usan sesiones de navegador aisladas. Los ensayos de red quedan fuera de la batería local.
+
+| Cómo repetirlo | Qué debe ocurrir |
+| --- | --- |
+| `pnpm qa` | Compila, genera el modo local y ejecuta 23 bloques en serie. Las 63 pruebas unitarias forman uno de esos bloques. Incluye caída simulada de Privy, juego de cámara, proyector y un regreso con credenciales ficticias. |
+| `pnpm test:review` | Verifica el idioma, cinco anchos de ventana y el rechazo de una respuesta con puntaje distinto. Usa solo botones sintéticos y el servicio de repetición. |
+| `pnpm test:beacons` | Ejecuta 5.000 secuencias con tres vuelos cada una. Comprueba que Rotor y Brisa puntúan igual con controles idénticos. No representa comportamiento humano. |
+| `pnpm test:study` | Revisa cierre de ensayo y de feria sintético, datos omitidos, encuestas independientes, duplicados, exclusiones y exportación sin identificadores. |
+| `pnpm check:pilot` | Consulta la red pública en modo de lectura. Requiere acceso a internet. No requiere cuenta de juego. El número de bloque cambia en cada ejecución. |
+| `pnpm test:fuji` | Usa datos sintéticos por defecto. Con `WT_LIVE_FUJI=1` consulta el nodo público. Comprueba un vuelo de referencia de tres faros con secuencia y reloj del juego controlados. |
+| `pnpm test:preview` | Con `WT_DEMO_URL` apuntando al laboratorio, compara 33 recursos y reconoce exclusivamente el añadido de comentarios de Vercel previsto para esta prueba. |
+| `pnpm test:pair` | Solo en Firebase de ensayo con `WT_FIREBASE_TEST=arcade-welcome-trip-v2`, `WT_BRISA_E2E=fixture` y una Preview propia. Crea datos de prueba temporales, comprueba el cierre y elimina las cuentas. La identidad y la cadena del canje son simuladas. |
+
+Ante una caída de Privy, `tests/privy-outage.cjs` impide llamadas externas, comprueba que no se envía ningún código y que el vuelo con Rotor sigue funcionando. El fallo de creación de cuenta del desarrollador en el panel de Privy es un problema separado que no se puede reproducir con este ensayo.
+
+La validación manual que falta es una edición de testnet publicada por el administrador, una cuenta real de Privy recuperada tras el cierre, la comparación con una cuenta que nunca obtuvo a Brisa y una prueba con duplas reales según la [pauta de terreno](PILOTO-1.5.md).
+
 ## Corte de la versión 1.4
 
 Consulta [la matriz de resultados y límites](VERSION-1.4.md) y [el protocolo de recuperación](RECUPERACION.md). La prueba en dos celulares valida la estación y la base de datos de laboratorio. Las credenciales firmadas de ensayo y la máquina virtual no prueban que Privy envíe correos o que la red pública haya registrado una entrega. Para aceptar el piloto se requiere comprobar ambas cosas por separado y completar el regreso con otro dispositivo.

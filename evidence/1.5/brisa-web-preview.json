@@ -1,0 +1,40 @@
+{
+  "tag": "preview",
+  "screens": [
+    {
+      "width": 390,
+      "height": 844,
+      "usableMs": 4805,
+      "apiMs": 676,
+      "overflow": false,
+      "rotorFlight": true,
+      "emailConfigured": false,
+      "contractConfigured": false
+    },
+    {
+      "width": 1366,
+      "height": 830,
+      "usableMs": 827,
+      "apiMs": 321,
+      "overflow": false,
+      "rotorFlight": true,
+      "emailConfigured": false,
+      "contractConfigured": false
+    },
+    {
+      "width": 320,
+      "height": 700,
+      "usableMs": 3806,
+      "apiMs": 314,
+      "overflow": false,
+      "rotorFlight": true,
+      "emailConfigured": false,
+      "contractConfigured": false
+    }
+  ],
+  "guestAuthRequests": 0,
+  "guestFirebaseRequests": 0,
+  "noWalletBlocked": true,
+  "unknownSessionRejected": true,
+  "errors": []
+}
