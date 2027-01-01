@@ -1,0 +1,39 @@
+{
+  "mode": "isolated EthereumJS VM, simulated time and wallets",
+  "publicTransactions": 0,
+  "chainId": 43113,
+  "runtimeHash": "0xda9e0d33140ad004b361694d6d3209d4dcf6ed22d80c4775f089f86b2f6839b8",
+  "initHash": "0xb117a8dae1ba6b83e09073b0484dc2b2b6bca4fe0f30af67d2c355e82eec4a08",
+  "daysLater": 7,
+  "initialBalance": 0,
+  "returning": 1,
+  "other": 0,
+  "receiptChecked": true,
+  "metadataEmbedded": true,
+  "executionGasExcludingBaseAndCalldata": {
+    "create": 1495559,
+    "issue": 56820
+  },
+  "blocked": [
+    "unapproved issuer",
+    "empty pass",
+    "zero recipient",
+    "recipient substitution",
+    "different pass",
+    "old request",
+    "extended request",
+    "chain",
+    "contract",
+    "wrong code",
+    "missing contract",
+    "wrong station",
+    "operator changed",
+    "receipt for wrong credential",
+    "same pass",
+    "same pass other holder",
+    "other pass same holder",
+    "setApprovalForAll",
+    "safeTransferFrom",
+    "safeBatchTransferFrom"
+  ]
+}
