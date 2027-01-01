@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-CL"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e20">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.avax-test.network https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://arcade-welcome-trip-v2.firebaseapp.com; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Entregas de Brisa · Administración</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="fuji.css"><link rel="stylesheet" href="brisa.css">
+<script defer src="config.js"></script><script type="module" src="js/entregas.js"></script>
+</head>
+<body class="operator">
+<header><a class="brand" href="arcade.html"><span><small>ALPHA ARCADE</small>Welcome Trip</span></a><a href="brisa.html">Mi Brisa ↗</a></header>
+<main>
+  <small class="eyebrow">ADMINISTRACIÓN <span>✦</span> AVALANCHE FUJI</small>
+  <h1>Entregas de Brisa</h1>
+  <p>Usa una cuenta de prueba exclusiva del proyecto. Cada entrega necesita tu firma. Proyecta solo la pantalla pública de la feria.</p>
+  <section class="box">
+    <small>01 / ESTADO DEL LABORATORIO</small>
+    <h2 id="activeRoom">Preparar el piloto</h2>
+    <p id="state" role="status">Consultando la configuración…</p>
+    <p id="address" class="hash"></p>
+    <details id="setup"><summary>Cómo activar el piloto</summary>
+      <p>1. En una billetera de navegador compatible con Ethereum, crea una cuenta de prueba separada. Selecciona Avalanche Fuji, cadena 43113. Solicita AVAX de prueba solo para su dirección pública en el <a href="https://build.avax.network/console/primary-network/faucet" target="_blank" rel="noopener noreferrer">faucet de Avalanche</a>.</p>
+      <p>2. Revisa las credenciales del proyecto. Si ya existe un contrato, configura su dirección antes de publicar otro. La billetera que publique la edición será la única que pueda entregar a Brisa.</p>
+      <p>3. En <a href="https://dashboard.privy.io/" target="_blank" rel="noopener noreferrer">Privy</a>, habilita correo, billetera integrada de Ethereum e Identity tokens. Agrega el origen exacto de la aplicación a los dominios permitidos.</p>
+      <p class="hash" id="domain"></p>
+      <p>4. Configura en la Preview de Vercel el App ID público como <code>WT_PRIVY_APP_ID</code> y el contrato confirmado como <code>WT_BRISA_FUJI_ADDRESS</code>. Publica una nueva Preview y verifica el dominio. No necesitas un App Secret.</p>
+      <p>5. Abre la sala en el computador y entra a Administrar → Entregas de Brisa en el mismo navegador. Actualiza las solicitudes y confirma una por una antes de cerrar la sala.</p>
+    </details>
+  </section>
+  <section class="box">
+    <small>02 / FIRMA DEL ORGANIZADOR</small>
+    <h2 id="walletText">Conectar la billetera de la feria</h2>
+    <p id="operator" class="hash"></p>
+    <div class="bar"><button id="connect" class="primary" disabled>Conectar en Fuji</button>
+    <button id="deploy" hidden>Revisar publicación del contrato</button>
+    <button id="refresh" hidden>Actualizar solicitudes</button></div>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <div id="out" hidden>
+      <a id="tx" href="#" target="_blank" rel="noopener noreferrer">Ver transacción en el explorador ↗</a>
+      <button id="receipt" class="subtle">Comprobar recibo</button>
+      <p id="proof" class="hash"></p>
+    </div>
+  </section>
+  <section id="review" class="box" hidden>
+    <small>03 / REVISA ANTES DE FIRMAR</small>
+    <h2 id="action"></h2><p id="details"></p>
+    <p>El monto enviado debe ser 0 AVAX. La billetera mostrará la comisión final en AVAX de prueba. Cancela si la red o la cuenta no coinciden.</p>
+    <label class="accept"><input type="checkbox" id="agree">Confirmo que uso la cuenta de prueba del proyecto y revisé esta operación en Fuji.</label>
+    <div class="bar"><button id="sign" class="primary" disabled>Revisar en mi billetera</button><button id="cancel">Cancelar</button></div>
+  </section>
+  <section class="box" id="requests" hidden><h2>Solicitudes de la sala</h2>
+    <p>Compara los últimos dígitos con el celular de la persona. Las solicitudes vencen en diez minutos. Solo se listan pases con resultado confirmado.</p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer><small>BRISA · ERC-1155 · ID 1</small><a href="js/BrisaFuji.sol.txt" target="_blank" rel="noopener noreferrer">Revisar código del contrato ↗</a></footer>
+</body></html>

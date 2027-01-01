@@ -1,6 +1,16 @@
 # Reglas internas de seguridad y privacidad
 
-Aplican a la versión 1.3 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
+Aplican al modo invitado, la plaza, los ensayos y el piloto voluntario 1.4. El piloto admite únicamente AVAX de prueba en Fuji. No hay ventas ni premios convertibles en dinero.
+
+## Piloto 1.4
+
+- Separa la billetera del organizador de cualquier cuenta con fondos reales. El organizador verifica cada solicitud y autoriza una única transacción de valor cero con comisión en Fuji. El proyecto no pide, almacena ni recibe llaves privadas. Nunca firmes desde el proyector.
+- El ingreso con correo usa el SDK de Privy y la verificación de ambos tokens firmados en el servidor. Se exige coincidencia de aplicación, emisor, titular y vigencia. Con más de una billetera integrada de Ethereum la aplicación se detiene. No se registran tokens, correos ni datos de la sesión en los informes.
+- El acceso opcional con billetera externa requiere usar esa misma cuenta al volver. El SDK de correo solo se importa después de elegir el acceso por Privy. El segundo juego liga la dirección a la sesión y consulta la red pública de prueba sin usar Firebase. Si falla la consulta, no conserva una acreditación anterior.
+- Las solicitudes activas se guardan bajo `rooms/$code/brisa/$uid`. Solo el visitante escribe la suya si ya obtuvo el resultado. Solo ese visitante y el dueño de la sala pueden leerla. Las reglas revisan el formato, el plazo y el puntaje. El operador y el contrato verifican la firma. Un texto con formato de firma no acredita la posesión de una billetera.
+- El derecho queda vinculado a un pase de sala y a la dirección. Una persona puede tener varias cuentas. No se acredita identidad civil ni asistencia física mediante el contrato. Una estación maliciosa podría inventar el puntaje. El emisor es de confianza y debe revisar el pase. El consentimiento de mayoría de edad es declarativo.
+- La solicitud incluye dirección pública, firma y vencimiento. El emisor puede ver la relación con el pase de la sala. El cierre elimina la solicitud de Firebase. Los datos publicados en la red de prueba no se pueden borrar desde el panel. Una firma ya enviada conserva validez hasta el vencimiento aunque se cierre la pestaña.
+- La política de seguridad de las páginas de correo y firma limita las fuentes de scripts. Publicar únicamente los archivos de la carpeta de preparación que produce `pnpm stage:lab`. No incluir artefactos de pruebas, archivos de configuración privados ni scripts de desarrollo. Antes de usar con visitantes, revisar la configuración de Privy y la [guía del piloto](docs/RECUPERACION.md).
 
 ## Acceso mínimo por función
 

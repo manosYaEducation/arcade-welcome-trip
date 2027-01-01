@@ -91,6 +91,13 @@ try{
   await check('Sin acreditación no hay resultado',0,'duoPasses/'+b,'PUT',record,false);
   await check('Alta de pase A',1,'joins/'+b,'PUT',visitor,true);
   await check('Alta de pase B',2,'joins/'+c,'PUT',visitor,true);
+  const ts=Math.floor(Date.now()/1000);
+  const gift={holder:'0x'+'1'.repeat(40),signature:'0x'+'f'.repeat(130),expires:ts+600};
+  await check('Sin puntaje no hay solicitud',1,'brisa/'+b,'PUT',gift,false);
+  await check('Nueve luces de prueba',0,'scores/'+c,'PUT',{plays:1,best:9},true);
+  await check('Nueve luces todavía no habilitan el canje',2,'brisa/'+c,'PUT',gift,false);
+  await check('Diez luces de prueba',0,'scores/'+c,'PUT',{plays:2,best:10},true);
+  await check('Solicitud desde Cazaluces',2,'brisa/'+c,'PUT',gift,true);
   await check('Sin lectura pública',null,'duoPasses','GET',undefined,false);
   await check('Lista de duplas reservada',1,'duoPasses','GET',undefined,false);
   await check('Lista de Cazaluces reservada',2,'scores','GET',undefined,false);
@@ -104,6 +111,22 @@ try{
   await check('Ningún cambio parcial cuando un pase falla',0,'','PATCH',both(record,next),false);
   assert.equal(await check('Primer pase intacto',1,'duoPasses/'+b,'GET',undefined,true),null);
   await check('Partida de dupla atómica',0,'','PATCH',both(record,record),true);
+  await check('Sin acceso público a entregas',null,'brisa','GET',undefined,false);
+  await check('La estación no suplanta una solicitud',0,'brisa/'+b,'PUT',gift,false);
+  await check('Un segundo jugador no puede solicitar por otro',2,'brisa/'+b,'PUT',gift,false);
+  await check('Las solicitudes no incluyen el correo',1,'brisa/'+b,'PUT',{...gift,email:'prueba'},false);
+  await check('Solicitud sin firma',1,'brisa/'+b,'PUT',{...gift,signature:null},false);
+  await check('Dirección incompleta',1,'brisa/'+b,'PUT',{...gift,holder:'0xaa'},false);
+  await check('Límite de plazo',1,'brisa/'+b,'PUT',{...gift,expires:ts+1400},false);
+  await check('No se admiten solicitudes vencidas',1,'brisa/'+b,'PUT',{...gift,expires:ts-10},false);
+  await check('Solicitud desde la dupla',1,'brisa/'+b,'PUT',gift,true);
+  await check('No reemplazar solicitud activa',1,'brisa/'+b,'PUT',{...gift,expires:ts+601},false);
+  await check('No eliminar y reescribir una solicitud',1,'brisa/'+b,'DELETE',undefined,false);
+  await check('Solicitudes privadas de la estación',2,'brisa','GET',undefined,false);
+  await check('Un pase no ve la dirección de otro',2,'brisa/'+b,'GET',undefined,false);
+  assert.deepEqual(await check('El usuario ve su propia solicitud',1,'brisa/'+b,'GET',undefined,true),gift);
+  const queue=await check('La estación revisa las solicitudes de su sala',0,'brisa','GET',undefined,true);
+  assert.equal(Object.keys(queue).length,2);
   assert.deepEqual(await check('A recupera su propio resultado',1,'duoPasses/'+b,'GET',undefined,true),record);
   assert.deepEqual(await check('B recupera su propio resultado',2,'duoPasses/'+c,'GET',undefined,true),record);
   await check('No se lee el pase de la otra persona',1,'duoPasses/'+c,'GET',undefined,false);
@@ -122,6 +145,9 @@ try{
   await check('Cierre de sala de prueba',0,'','DELETE',undefined,true);created=false;
   await check('Cierre revoca acceso propio',1,'duoPasses/'+b,'GET',undefined,false);
   await check('Cierre revoca lectura de estación',0,'scores','GET',undefined,false);
+  await check('Cierre retira solicitudes de la estación',0,'brisa','GET',undefined,false);
+  await check('Cierre retira solicitud del visitante',1,'brisa/'+b,'GET',undefined,false);
+  await check('Sala cerrada no permite volver a solicitar',1,'brisa/'+b,'PUT',gift,false);
 }finally{
   if(created)await check('Limpieza de ensayo',0,'','DELETE',undefined,true);
   await Promise.all(users.map(u=>sign('delete',u.idToken)));

@@ -53,6 +53,8 @@ test('Brisa persistente · firma voluntaria, doble canje, cierre y otro disposit
   const checks={operator,hash:issue,delivery,runtimeHash,read};
   const receipt=await confirm(checks);
   assert.equal(receipt.balance,1);
+  await deny('failed transaction',confirm({...checks,read:(method,args)=>method==='eth_getTransactionReceipt'?
+    {...receipts.get(issue),status:'0x0'}:read(method,args)}),/reverted/);
   assert.equal((await confirm({...checks,hash:ZeroHash})),null);
   await deny('receipt for wrong credential',confirm({...checks,delivery:{...delivery,pass:ZeroHash}}),/receipt/);
   await deny('same pass',transact({to:contract,data:data()}),/YaEntregada/);

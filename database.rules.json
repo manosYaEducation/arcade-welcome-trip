@@ -173,6 +173,18 @@
             "$other": { ".validate": false }
           }
         },
+        "brisa": {
+          ".read": "auth != null && root.child('rooms').child($code).child('meta/owner').val() === auth.uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($code).child('meta/owner').val() !== auth.uid && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now && (root.child('rooms').child($code).child('duoPasses').child($uid).child('beams').isNumber() && root.child('rooms').child($code).child('duoPasses').child($uid).child('beams').val() >= 2 || root.child('rooms').child($code).child('scores').child($uid).child('best').isNumber() && root.child('rooms').child($code).child('scores').child($uid).child('best').val() >= 10) && newData.exists() && (!data.exists() || data.child('expires').val() * 1000 <= now)",
+            ".validate": "newData.hasChildren(['holder','expires','signature'])",
+            "holder": { ".validate": "newData.isString() && newData.val().matches(/^0x[a-fA-F0-9]{40}$/)" },
+            "signature": { ".validate": "newData.isString() && newData.val().matches(/^0x[a-fA-F0-9]{130}$/)" },
+            "expires": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() * 1000 > now && newData.val() * 1000 <= now + 900000" },
+            "$other": { ".validate": false }
+          }
+        },
         "duoPasses": {
           ".read": "auth != null && root.child('rooms').child($code).child('meta/owner').val() === auth.uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
           "$uid": {

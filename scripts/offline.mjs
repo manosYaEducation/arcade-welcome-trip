@@ -13,5 +13,5 @@ const output=read('arcade.html')
     return script(read(src));
   }).replace('</body>',()=>'<template id="licencias">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>');
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/Welcome-Trip-1.3.html',output);
+fs.writeFileSync('artifacts/Welcome-Trip-1.4.html',output);
 console.log('HTML portátil · '+(Buffer.byteLength(output)/1048576).toFixed(2)+' MiB');

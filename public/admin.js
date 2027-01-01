@@ -176,6 +176,16 @@
   const openSettings=()=>{if(pin)return;settingsButton();$('closeFair').disabled=!room};
   $('editFair').onclick=openSettings;
   $('opsClose').onclick=()=>$('closeFair').click();
+  if(!trial.local){
+    const grants=document.createElement('button');
+    grants.id='opsBrisa';grants.textContent='Entregas de Brisa';
+    $('opsClose').before(grants);
+    grants.onclick=()=>{
+      const r=load('stationPointer',null);
+      if(!room||!r||r.code!==room.code)return;
+      window.open('entregas.html#'+r.code+(trial.qr?'/qr':''),'_blank','noopener,noreferrer');
+    };
+  }
   $('adminClose').onclick=()=>admin.close();
   $('manageLine').onclick=()=>switchTab('People');
   $('addStall').onclick=()=>stallDesk.edit();

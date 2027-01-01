@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e20">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.gstatic.com/firebasejs/ https://auth.privy.io https://challenges.cloudflare.com https://hcaptcha.com https://*.hcaptcha.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mi Brisa · Alpha Arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fuji.css">
+<link rel="stylesheet" href="brisa.css">
+<script defer src="art.js"></script><script defer src="config.js"></script>
+<script type="module" src="js/brisa.js"></script>
+</head>
+<body class="recover">
+<header>
+  <a href="arcade.html" class="brand"><canvas id="bird" width="80" height="62" aria-hidden="true"></canvas><span><small>ALPHA ARCADE</small>Welcome Trip</span></a>
+  <a href="arcade.html">Volver al arcade</a>
+</header>
+<main>
+  <section class="story">
+    <small class="eyebrow">MI PASAPORTE <span>✦</span> FUJI</small>
+    <h1 id="heading">Vuelve a volar con Brisa</h1>
+    <p id="intro">Usa el mismo correo que en la feria. Si recibiste a Brisa en Avalanche Fuji, puedes jugar aquí aunque la sala ya esté cerrada.</p>
+    <div id="auth" aria-live="polite">
+      <button class="primary" id="enter" disabled>Revisando el acceso…</button>
+      <div id="privy" hidden></div>
+      <p id="setup" class="hint" hidden></p>
+      <a id="trial" href="fuji.html" hidden>Comparar los pases de ensayo →</a>
+      <button class="exit" id="external" hidden>Ya tengo una billetera de prueba</button>
+    </div>
+    <div id="profile" hidden>
+      <div class="badge"><span id="method"></span> <b id="holder"></b></div>
+      <div class="bar">
+        <button id="refresh">Consultar saldo</button>
+        <button id="disconnect" hidden>Desconectar</button>
+      </div>
+      <div id="claimBox" hidden>
+        <label class="accept"><input type="checkbox" id="consent">Soy mayor de edad y acepto recibir una Brisa intransferible en Fuji. Mi dirección, la firma y la huella del pase quedarán públicas. La feria paga el gas de prueba.</label>
+        <button class="primary" id="claim" disabled>Solicitar a Brisa</button>
+      </div>
+    </div>
+    <p role="status" id="feedback" aria-live="polite"></p>
+  </section>
+  <section class="game">
+    <div class="gamebar"><strong id="name">Vuelo de Brisa</strong><small>30 s</small></div>
+    <div class="sky"><canvas id="board" width="960" height="540" tabindex="0" aria-label="Vuelo de Brisa. Usa las flechas arriba y abajo para volar."></canvas></div>
+    <div class="controls">
+      <button id="play">Jugar con Rotor</button>
+      <div id="pads" hidden>
+        <button id="up">↑ Subir</button><button id="down">↓ Bajar</button><button id="stop">Salir</button>
+      </div>
+    </div>
+    <p id="result" role="status">Vuela entre los faros con las flechas o los botones.</p>
+  </section>
+  <aside class="where">
+    <div><small>01 / EN LA FERIA</small><h2>Gana el pase</h2><p>Envía tu personaje desde el celular. Enciendan el faro dos veces en la misma ronda o reúne diez luces en Cazaluces.</p></div>
+    <div><small>02 / ANTES DEL CIERRE</small><h2>Confirma la entrega</h2><p>En el pasaporte del celular, entra con correo y firma la solicitud. Espera a que la estación apruebe y aparezca el saldo en Fuji.</p></div>
+    <div><small>03 / OTRO DISPOSITIVO</small><h2>Vuelve a jugar</h2><p>Abre esta página, entra con el mismo correo y consulta tu saldo. Una Brisa guardada solo en el navegador no se transfiere.</p></div>
+  </aside>
+  <details class="privacy"><summary>Qué se guarda y cómo funciona</summary>
+    <p>Privy gestiona tu correo y la billetera. El servidor comprueba la sesión firmada sin guardar un perfil de contacto. La estación recibe la dirección pública y la solicitud de entrega asociadas a tu pase. Al cerrar la sala se borran sus solicitudes. El saldo de Fuji permanece mientras la red de pruebas conserve su estado.</p>
+    <p>Tu dirección pública se comunica al nodo de Avalanche al consultar tu saldo. El correo, el código de acceso y el apodo quedan fuera de la cadena. Evita usar una cuenta con fondos reales y cierra tu sesión en equipos compartidos.</p>
+    <p id="contractLine" hidden><a id="contract" target="_blank" rel="noopener noreferrer">Revisar contrato</a> <span id="block"></span></p>
+    <a href="https://www.privy.io/privacy-policy" rel="noopener noreferrer" target="_blank">Privacidad de Privy</a>
+  </details>
+</main>
+<footer><small>WELCOME TRIP · 1.4 · RED DE PRUEBAS</small><a href="fuji.html">Probar con dos pases ficticios ↗</a></footer>
+</body></html>

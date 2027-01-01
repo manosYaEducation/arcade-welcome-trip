@@ -6,11 +6,26 @@ if(process.env.WT_FIREBASE_TEST!=='arcade-welcome-trip-v2'||
  (target&&!/^https:\/\/arcade-welcome-trip-[a-z0-9]+-alphadocere-gmailcoms-projects\.vercel\.app$/.test(target)))throw Error('Solo laboratorio de Welcome Trip');
 const tag=target?'preview':'local';
 lab(async({browser,base})=>{
- const logs=[],station=await browser.newPage({viewport:{width:1440,height:960},locale:'es-CL'});
- const phones=await Promise.all([390,360].map(width=>browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,locale:'es-CL'})));
+ const logs=[],stationContext=await browser.newContext({viewport:{width:1440,height:960},locale:'es-CL'});
+ const station=await stationContext.newPage();
+ const phones=await Promise.all([390,360].map(async width=>{
+   const ctx=await browser.newContext({viewport:{width,height:844},hasTouch:true,isMobile:true,locale:'es-CL'});
+   return ctx.newPage();
+ }));
  for(const page of [station,...phones]){errors(page,logs);page.setDefaultTimeout(37000)}
  let roomOpen=false;
+ let stand;
+ let verifiedTrip;
  try{
+  if(process.env.WT_BRISA_E2E==='fixture'){
+    const {makeStand}=await import('./stand-brisa.mjs');
+    stand=await makeStand(target||base);
+    await stand.hook(station.context(),'admin');
+    await stand.hook(phones[0].context(),'player');
+    const deployment=await station.context().newPage();
+    deployment.setDefaultTimeout(28000);
+    try{await stand.deploy(deployment)}finally{await deployment.close()}
+  }
   await station.goto((target||base)+'/?prueba=qr');
   await station.waitForFunction(()=>room&&trial.qr&&WTlive.connected());
   roomOpen=true;
@@ -75,6 +90,21 @@ lab(async({browser,base})=>{
   assert.deepEqual(report.totales,{pases:2,jugadoresCaza:0,partidasCaza:0,duplas:1,sellos:0,rutas:0,recuperaciones:1,
    jugadoresDupla:2,duplasMoviles:1,primerPase15s:1,completos:2,habilitadosBrisa:2});
   for(const [key,count] of Object.entries(report.totales))assert.equal(report.minutos.reduce((sum,row)=>sum+row[key],0),count);
+  if(stand){
+    const applicant=phones[0];
+    await applicant.click('#wtLaunch');await applicant.click('#wt-myBrisa');
+    await applicant.waitForURL((target||base)+'/brisa.html#canje');
+    await stand.request(applicant);
+    const opened=station.context().waitForEvent('page');
+    await station.click('#opsBrisa');
+    const portal=await opened;
+    portal.setDefaultTimeout(30000);
+    try{await stand.deliver(portal)}finally{await portal.close()}
+    await applicant.click('#refresh');
+    await applicant.waitForFunction(()=>document.querySelector('#play').textContent.includes('Brisa'));
+    await applicant.goto(link);await applicant.waitForSelector('#collectBox');
+    console.log('Solicitud y revisión de la estación con Firebase real y credenciales sintéticas.');
+  }
   await station.evaluate(()=>WTlive.closeRoom());roomOpen=false;
   await station.evaluate(()=>WTstory.render());
   await station.selectOption('#storyArchive','0');
@@ -95,18 +125,33 @@ lab(async({browser,base})=>{
   await mobile.waitForFunction(()=>document.getElementById('wt-kind')?.textContent.includes('Brisa'));
   assert.equal(await mobile.evaluate(()=>duoRecord.plays),1);
   console.log('Mismo QR al recargar, informe sin duplicaciones y Brisa local después del cierre.');
+  if(stand){
+    await stand.returning(browser);
+    verifiedTrip={...stand.outcome,tag,roundSeconds:duration};
+    console.log('Dos contextos nuevos después del cierre, sin acceso a Firebase.');
+  }
   assert.deepEqual(logs,[]);
   fs.writeFileSync('artifacts/dupla-'+tag+'.json',JSON.stringify({synthetic:true,source:'keyboard',origin:tag,elapsedSeconds:duration,
     station:1,mobileContexts:2,localClaims:2,secondGameStarts:2,sameBrowserAfterClosure:true,persistentFujiClaims:0,errors:0,
     summary:report},null,2)+'\n');
  }finally{
    if(roomOpen)await station.evaluate(async()=>{if(room&&trial.qr)await WTlive.closeRoom()}).catch(()=>console.error('Revisar el cierre de la sala de ensayo'));
-   await Promise.allSettled([station,...phones].map(p=>p.evaluate(async()=>{
-     if(!trial.qr||window.FIREBASE_CONFIG?.projectId!=='arcade-welcome-trip-v2')return;
+   const cleanup=await Promise.allSettled([station,...phones].map(p=>p.evaluate(async()=>{
+     if(window.FIREBASE_CONFIG?.projectId!=='arcade-welcome-trip-v2')return;
      const sdk='https://www.gstatic.com/firebasejs/12.6.0/firebase-';
      const {getApp}=await import(sdk+'app.js'),{getAuth,deleteUser}=await import(sdk+'auth.js');
-     const u=getAuth(getApp('welcome-trip-ensayo')).currentUser;
-     if(u?.isAnonymous)await deleteUser(u);
+     const auth=getAuth(getApp('welcome-trip-ensayo'));
+     await auth.authStateReady();
+     if(!auth.currentUser?.isAnonymous)return false;
+     await deleteUser(auth.currentUser);
+     return auth.currentUser===null;
    })));
+   if(verifiedTrip){
+     const removed=cleanup.filter(x=>x.status==='fulfilled'&&x.value===true).length;
+     assert.equal(removed,3,'Revisar limpieza de cuentas temporales');
+     fs.writeFileSync('artifacts/brisa-trip-'+tag+'.json',JSON.stringify({...verifiedTrip,
+       firebase:'arcade-welcome-trip-v2',roomClosed:true,temporaryAuthUsersRemoved:removed},null,2)+'\n');
+     console.log('Sala cerrada y tres cuentas de ensayo eliminadas.');
+   }
  }
 }).catch(e=>{console.error(e.name,e.message.replace(/https?:[^ ]+/g,'[enlace]').slice(0,330),e.stack.split('\n').filter(l=>l.includes('duo-station.cjs')).at(-1));process.exitCode=1});

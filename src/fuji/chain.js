@@ -118,7 +118,9 @@ export async function confirm({hash,operator,runtimeHash,delivery,read=rpc}){
   await checkChain(read);
   const receipt=await read('eth_getTransactionReceipt',[hash]);
   if(receipt===null)return null;
-  requireState(receipt.transactionHash?.toLowerCase()===hash.toLowerCase()&&receipt.status==='0x1'&&account(receipt.from)===account(operator),'receipt');
+  requireState(receipt.transactionHash?.toLowerCase()===hash.toLowerCase()&&account(receipt.from)===account(operator),'receipt');
+  requireState(receipt.status!=='0x0','reverted');
+  requireState(receipt.status==='0x1','receipt');
   const target=delivery?account(receipt.to):account(receipt.contractAddress);
   const state=await inspect({contract:target,runtimeHash,holder:delivery?.holder,read});
   requireState(state.issuer===account(operator)&&BigInt(state.block)>=numberHex(receipt.blockNumber),'receipt');

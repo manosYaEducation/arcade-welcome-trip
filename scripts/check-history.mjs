@@ -13,7 +13,7 @@ const check=(yes,why)=>{if(!yes)throw Error(why)};
 // Revisión local del formato. No hay red, claves ni lectura de directorios.
 export function checkHistory(bytes){
   check(bytes.byteLength<=512*1024,'El archivo excede el tamaño de una jornada.');
-  const fail='Formato de cierre no reconocido. Exporta la bitácora desde la versión 1.3.';
+  const fail='Formato de cierre no reconocido. Exporta la bitácora desde la versión 1.3 o 1.4.';
   let doc;
   try{doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch{throw Error(fail)}
   check(keys(doc,['version','modo','inicio','fin','parcial','vencida','corte','totales','minutos'])&&doc.version===2,fail);

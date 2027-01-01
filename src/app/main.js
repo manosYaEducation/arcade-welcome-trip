@@ -416,6 +416,7 @@ function passport(){
   panel.innerHTML=title('PASAPORTE · EXPERIMENTO LOCAL',state)+paintSeats(IDS)+
     '<p>'+msg+'</p><div class="wt-stats">'+row('Cazaluces',ps.best.caza)+row('Pásame la luz',ps.best.duo)+row('Vuelo de Brisa',ps.best.vuelo)+
     (ps.flights?row('Vuelos con Brisa',ps.flights):'')+(actor().trail?row('Ruta de la costa','Estela de mar ✓'):'')+'</div>'+action+
+    (linkable&&!adapter?.station&&pilot==='A'?button('myBrisa',adapter?.phone&&(can||ps.issued)?'Guardar a Brisa con mi correo':'Recuperar a Brisa con mi correo','chain'):'')+
     (ps.issued&&linkable?button('sendFlight','Volar en otro equipo','chain'):'')+
     (!embedded&&!actor().trail?button('route','Probar ruta de dos puestos','ticket','wt-link'):'')+
     '<details class="wt-proof"><summary>Cómo se verifica · EVM local</summary><p class="wt-note">Se ejecuta un contrato ERC‑1155 en este dispositivo con dos pases ficticios. Sin firma, dinero ni conexión a Fuji. Al recargar, se reconstruye desde este navegador.</p><code id="wt-proof"></code></details>'+
@@ -423,6 +424,14 @@ function passport(){
   bindSeats(id=>{pilot=id;passport()});
   listen('back',()=>home());listen('earn',()=>home('duo'));listen('fly',()=>home('vuelo'));
   listen('sendFlight',()=>flightLink());listen('route',routeDemo);
+  listen('myBrisa',()=>{
+    const code=adapter?.phone?load('lastRoom',''):'';
+    try{
+      sessionStorage.removeItem('wt:brisa:visit');
+      if(/^[A-Z2-9]{6}$/.test(code))sessionStorage.setItem('wt:brisa:visit',JSON.stringify({code,qr:trial.qr}));
+    }catch{}
+    location.assign('brisa.html'+(code?'#canje':''));
+  });
   listen('closeFair',()=>{closeFair(ps);persist();passport()});
   listen('reset',()=>{
     if(!confirm('¿Reiniciar los dos pases de esta demo? Los datos de la plaza se conservan.'))return;
