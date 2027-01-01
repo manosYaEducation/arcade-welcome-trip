@@ -1,6 +1,8 @@
 # Bitácora de la estación
 
-Abre la [estación](https://arcade-welcome-trip-fv0hn060c-alphadocere-gmailcoms-projects.vercel.app/) en el computador para una jornada. Para pruebas, usa la [sala de ensayo](https://arcade-welcome-trip-fv0hn060c-alphadocere-gmailcoms-projects.vercel.app/?prueba=qr) y apodos ficticios. Usa un solo operador y una pestaña de estación por perfil de navegador. Para el público, abre el proyector desde el panel.
+Abre la [estación](https://welcome-trip-brisa-7p1fyx.vercel.app/) en el computador para una jornada. Para pruebas, usa la [sala de ensayo](https://welcome-trip-brisa-7p1fyx.vercel.app/?prueba=qr) y apodos ficticios. Usa un solo operador y una pestaña de estación por perfil de navegador. Para el público, abre el proyector desde el panel.
+
+Si activaste el [piloto de Brisa](RECUPERACION.md), revisa las solicitudes pendientes antes del cierre y espera la confirmación en Fuji. Una solicitud pendiente desaparece de la sala al cerrar. El informe agregado no permite recuperarla. Una entrega ya confirmada se consulta [en el segundo juego](https://welcome-trip-brisa-7p1fyx.vercel.app/brisa.html) con la misma cuenta, incluso cuando ya no existe la sala. Muestra en la pantalla pública únicamente la vista del proyector.
 
 1. En **Administrar → Resumen** revisa los ingresos y las últimas franjas de actividad. Elige la jornada actual o uno de los diez cierres guardados.
 2. En **Visitantes** revisa los pases activos e inactivos. Los apodos pertenecen a la sala y quedan fuera del JSON.

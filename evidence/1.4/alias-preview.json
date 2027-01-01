@@ -1,0 +1,41 @@
+{
+  "origin": "https://welcome-trip-brisa-7p1fyx.vercel.app",
+  "environment": "preview",
+  "deployment": "dpl_7p1fYXJvawkBsHAdbEsXBSReNdxb",
+  "checkedUTC": "2027-01-01T03:25:06.482Z",
+  "verified": [
+    "index.html",
+    "phone.html",
+    "arcade.html",
+    "fuji.html",
+    "fuji.css",
+    "js/fuji.js",
+    "js/ensayo.json",
+    "js/contratos.txt",
+    "brisa.html",
+    "entregas.html",
+    "brisa.css",
+    "js/brisa.js",
+    "js/entregas.js",
+    "js/privy/privy.js",
+    "js/BrisaFuji.json",
+    "js/BrisaFuji.sol.txt",
+    "js/arcade.js",
+    "bridge.js",
+    "activity.js",
+    "admin.js",
+    "story.js",
+    "launcher.js",
+    "plaza.js",
+    "phone.js",
+    "passport.js",
+    "evm.js"
+  ],
+  "publicConfig": {
+    "chain": 43113,
+    "appId": "",
+    "clientId": "",
+    "contract": "",
+    "version": 1
+  }
+}

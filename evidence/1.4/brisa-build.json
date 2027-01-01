@@ -1,0 +1,9 @@
+{
+  "scope": "Build graph, gzip estimate without HTTP headers or data from Privy",
+  "beforeEmailFiles": 0,
+  "returnPageGzip": 51640,
+  "operatorGzip": 41119,
+  "authStaticFiles": 34,
+  "authStaticGzip": 475394,
+  "authAllFiles": 298
+}

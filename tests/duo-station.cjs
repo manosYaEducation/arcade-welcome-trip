@@ -1,4 +1,5 @@
 const {lab,errors}=require('./support.cjs');
+const {capture,cleanup}=require('./cleanup-qr.cjs');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const target=process.env.WT_DEMO_URL;
@@ -16,6 +17,7 @@ lab(async({browser,base})=>{
  let roomOpen=false;
  let stand;
  let verifiedTrip;
+ let accounts;
  try{
   if(process.env.WT_BRISA_E2E==='fixture'){
     const {makeStand}=await import('./stand-brisa.mjs');
@@ -37,6 +39,7 @@ lab(async({browser,base})=>{
     await p.click('#send');await p.waitForSelector('#collectBox');
   }
   await station.waitForFunction(()=>known.size===2&&waiting.length===2);
+  accounts=await capture([station,...phones]);
   await station.click('#wtLaunch');
   const roster=await station.textContent('#wt-panel');
   assert.match(roster,/Canelo/);assert.match(roster,/Nalca/);
@@ -136,18 +139,8 @@ lab(async({browser,base})=>{
     summary:report},null,2)+'\n');
  }finally{
    if(roomOpen)await station.evaluate(async()=>{if(room&&trial.qr)await WTlive.closeRoom()}).catch(()=>console.error('Revisar el cierre de la sala de ensayo'));
-   const cleanup=await Promise.allSettled([station,...phones].map(p=>p.evaluate(async()=>{
-     if(window.FIREBASE_CONFIG?.projectId!=='arcade-welcome-trip-v2')return;
-     const sdk='https://www.gstatic.com/firebasejs/12.6.0/firebase-';
-     const {getApp}=await import(sdk+'app.js'),{getAuth,deleteUser}=await import(sdk+'auth.js');
-     const auth=getAuth(getApp('welcome-trip-ensayo'));
-     await auth.authStateReady();
-     if(!auth.currentUser?.isAnonymous)return false;
-     await deleteUser(auth.currentUser);
-     return auth.currentUser===null;
-   })));
+   const removed=await cleanup([station,...phones],accounts);
    if(verifiedTrip){
-     const removed=cleanup.filter(x=>x.status==='fulfilled'&&x.value===true).length;
      assert.equal(removed,3,'Revisar limpieza de cuentas temporales');
      fs.writeFileSync('artifacts/brisa-trip-'+tag+'.json',JSON.stringify({...verifiedTrip,
        firebase:'arcade-welcome-trip-v2',roomClosed:true,temporaryAuthUsersRemoved:removed},null,2)+'\n');

@@ -1,5 +1,9 @@
 # Pruebas y criterios de aceptación
 
+## Corte de la versión 1.4
+
+Consulta [la matriz de resultados y límites](VERSION-1.4.md) y [el protocolo de recuperación](RECUPERACION.md). La prueba en dos celulares valida la estación y la base de datos de laboratorio. Las credenciales firmadas de ensayo y la máquina virtual no prueban que Privy envíe correos o que la red pública haya registrado una entrega. Para aceptar el piloto se requiere comprobar ambas cosas por separado y completar el regreso con otro dispositivo.
+
 ## Corte de la versión 1.3
 
 El [informe de la versión](VERSION-1.3.md) separa el recálculo local, la ejecución contra el servidor, los ensayos con permisos y las lecturas del nodo público. Las pruebas con red se ejecutan aparte de los 16 pasos locales. La evidencia de la 1.2 sigue en su ubicación histórica.

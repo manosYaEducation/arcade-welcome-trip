@@ -28,6 +28,7 @@
     "missing contract",
     "wrong station",
     "operator changed",
+    "failed transaction",
     "receipt for wrong credential",
     "same pass",
     "same pass other holder",

@@ -1,0 +1,550 @@
+{
+  "passed": 109,
+  "rows": [
+    {
+      "name": "Creación requiere sesión",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Crear invitación",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Origen inmutable",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Registrar anfitrión",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Privacidad de participantes",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Un rol por persona",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Reservar segundo lugar",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Tercer cupo bloqueado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Participación del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Ambos jugadores visibles",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Invitado ve ambos controles",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Control propio",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Control ajeno",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Campos fuera de contrato",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Rango de personaje",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Estado de ronda",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Lectura del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "El invitado no fija el resultado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Estado privado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Fase desconocida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Límite de tamaño",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Invitado no elimina sala",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Salida del invitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Enlace ocupado tras salir",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre de sala",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "El enlace cerrado no admite uso",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo sin sesión",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo con fecha arbitraria",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo temporal creado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Vuelo sin invitado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se puede ocupar el propio enlace",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Formato del código",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se admite un correo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Vuelo solicitado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No entra un tercero",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se exponen los participantes",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Código solo para origen",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Código privado frente a terceros",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "El invitado no se autoriza",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo saldo unitario",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo edición conocida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se publica el apodo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se admite una fecha enviada por cliente",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin comprobante anticipado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Origen habilita una sesión",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No se edita el resultado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Lectura en destino",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Lectura de terceros rechazada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo el invitado confirma",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Entrega confirmada",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Repetición rechazada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Invitado no elimina el vuelo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre de vuelo",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Enlace de vuelo cerrado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sala privada de prueba",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Sin acreditación no hay resultado",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Alta de pase A",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Alta de pase B",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Sin puntaje no hay solicitud",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Nueve luces de prueba",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Nueve luces todavía no habilitan el canje",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Diez luces de prueba",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Solicitud desde Cazaluces",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Sin lectura pública",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Lista de duplas reservada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Lista de Cazaluces reservada",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solo la estación escribe duplas",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se acepta otro campo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin salto de rondas",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin medios encendidos",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin encendidos inconsistentes",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sin primer pase imposible",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Ningún cambio parcial cuando un pase falla",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Primer pase intacto",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Partida de dupla atómica",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Sin acceso público a entregas",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "La estación no suplanta una solicitud",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Un segundo jugador no puede solicitar por otro",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Las solicitudes no incluyen el correo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solicitud sin firma",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Dirección incompleta",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Límite de plazo",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No se admiten solicitudes vencidas",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solicitud desde la dupla",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No reemplazar solicitud activa",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No eliminar y reescribir una solicitud",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Solicitudes privadas de la estación",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Un pase no ve la dirección de otro",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "El usuario ve su propia solicitud",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "La estación revisa las solicitudes de su sala",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "A recupera su propio resultado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "B recupera su propio resultado",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No se lee el pase de la otra persona",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No editar resultado ajeno",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No duplicar partida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No alterar récord sin nueva partida",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No restar progreso",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "No borrar logro individual",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Segunda ronda con conservación de récord",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Recuperación privada por lote",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Agregar una partida de Cazaluces",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Recuperar Cazaluces por lote",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "No leer todo el árbol de la sala",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre de sala de prueba",
+      "permitted": true,
+      "status": 200
+    },
+    {
+      "name": "Cierre revoca acceso propio",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre revoca lectura de estación",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre retira solicitudes de la estación",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Cierre retira solicitud del visitante",
+      "permitted": false,
+      "status": 401
+    },
+    {
+      "name": "Sala cerrada no permite volver a solicitar",
+      "permitted": false,
+      "status": 401
+    }
+  ]
+}

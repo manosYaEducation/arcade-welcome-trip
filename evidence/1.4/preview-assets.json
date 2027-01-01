@@ -1,0 +1,267 @@
+{
+  "origin": "https://arcade-welcome-trip-j10ks4abk-alphadocere-gmailcoms-projects.vercel.app",
+  "checkedUTC": "2027-01-01T03:23:36.383Z",
+  "matched": 26,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 5876,
+      "sha256": "b20173e2a169f3017f9100feb96739889400c08fdcdebd5890da4a379a7b9937",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 6039,
+      "receivedSHA256": "2bfab2de6c6352e6d68967828e01363c9d9842e3d72e48af601d1b52df25d8b3"
+    },
+    {
+      "path": "phone.html",
+      "bytes": 1957,
+      "sha256": "7dc939ea42ce8d7ee361e485e633d85f988c47c099bdc5693b1250f66f4ac99c",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 2120,
+      "receivedSHA256": "b3b75ccff023b8f0a3299d4d339520cfc459713c34d03a83216e9a2ed6e835dc"
+    },
+    {
+      "path": "arcade.html",
+      "bytes": 1247,
+      "sha256": "ae3c56ccdb7e910ffb910ec7d5b0d9e2f6af750d367dc88f055f540e584336be",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 1410,
+      "receivedSHA256": "8ca9be8c6e1fad982385b6b819ed53e0b3fb64d2c4bfe172f2dd43177226415d"
+    },
+    {
+      "path": "fuji.html",
+      "bytes": 2845,
+      "sha256": "16401acf0fb8e4da8cf94bd4f862a45f08f4516f4da98d77066928066bd42da3",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 3008,
+      "receivedSHA256": "617d0edd4226a151b493b9c9caca4ecf5a7344004af639f43bdd38ec487512a6"
+    },
+    {
+      "path": "fuji.css",
+      "bytes": 5324,
+      "sha256": "bd51551c9dc8b29ae12bc0d228eb20e0b5a102509f4dc08d1695c763303492e0",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 5324,
+      "receivedSHA256": "bd51551c9dc8b29ae12bc0d228eb20e0b5a102509f4dc08d1695c763303492e0"
+    },
+    {
+      "path": "js/fuji.js",
+      "bytes": 36653,
+      "sha256": "f4c7397fba5a6c07342fa0312b94ae105b559b7824301eaac424f4dca7367784",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 36653,
+      "receivedSHA256": "f4c7397fba5a6c07342fa0312b94ae105b559b7824301eaac424f4dca7367784"
+    },
+    {
+      "path": "js/ensayo.json",
+      "bytes": 13663,
+      "sha256": "48814215a0119d45c7dbe794ca225c7c8d7b6a7ea9c36efcd8e5a54bd52042a1",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 13663,
+      "receivedSHA256": "48814215a0119d45c7dbe794ca225c7c8d7b6a7ea9c36efcd8e5a54bd52042a1"
+    },
+    {
+      "path": "js/contratos.txt",
+      "bytes": 2801,
+      "sha256": "8c0959aff8b8a1a193bfa9735ddcdbe0198091321cf51b4da57e2ebb3ca8ad68",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 2801,
+      "receivedSHA256": "8c0959aff8b8a1a193bfa9735ddcdbe0198091321cf51b4da57e2ebb3ca8ad68"
+    },
+    {
+      "path": "brisa.html",
+      "bytes": 4795,
+      "sha256": "df8f0d1b9d66ef079b0a65ef50a8b5b7d9ae5313743fefe4eb34d9e56f6c1891",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 4958,
+      "receivedSHA256": "e6001ac11a02220e37894fb91f648abb7f8a3bfdd196f64b2fe69782f6647b5a"
+    },
+    {
+      "path": "entregas.html",
+      "bytes": 4710,
+      "sha256": "e77916e19a610ae802fc924d0b6fc33fc14e1819f22d6a8a137c6689eb495824",
+      "exact": false,
+      "gitLF": false,
+      "vercelToolbar": true,
+      "receivedBytes": 4873,
+      "receivedSHA256": "be281baa5856b2c1e2286669ca57468fffb803e8b0b14a7a3aeffde4143d62b5"
+    },
+    {
+      "path": "brisa.css",
+      "bytes": 3358,
+      "sha256": "c0142848c2597bd8cc00a4d0a9b00b669adee3e90025bf1349f00ce7b0c444f3",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 3358,
+      "receivedSHA256": "c0142848c2597bd8cc00a4d0a9b00b669adee3e90025bf1349f00ce7b0c444f3"
+    },
+    {
+      "path": "js/brisa.js",
+      "bytes": 140675,
+      "sha256": "e45c9affaa232b0ab5b3bea02c64184f1d31aa40c5d37a6c3debce0945bcfa9f",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 140675,
+      "receivedSHA256": "e45c9affaa232b0ab5b3bea02c64184f1d31aa40c5d37a6c3debce0945bcfa9f"
+    },
+    {
+      "path": "js/entregas.js",
+      "bytes": 119186,
+      "sha256": "061d046aaf5142bdafd18170738d015e01de1071b1587e519fe479e2fc834eac",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 119186,
+      "receivedSHA256": "061d046aaf5142bdafd18170738d015e01de1071b1587e519fe479e2fc834eac"
+    },
+    {
+      "path": "js/privy/privy.js",
+      "bytes": 277473,
+      "sha256": "0359da9f1d2d588d33cd5b2bdb424a3e43bfc79eebd7f57487921fc13d0df052",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 277473,
+      "receivedSHA256": "0359da9f1d2d588d33cd5b2bdb424a3e43bfc79eebd7f57487921fc13d0df052"
+    },
+    {
+      "path": "js/BrisaFuji.json",
+      "bytes": 22631,
+      "sha256": "00188ed722146f7bb98b4a44a117b6c4e3e2960632e3d7e9321ad2139c625a31",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 22631,
+      "receivedSHA256": "00188ed722146f7bb98b4a44a117b6c4e3e2960632e3d7e9321ad2139c625a31"
+    },
+    {
+      "path": "js/BrisaFuji.sol.txt",
+      "bytes": 4000,
+      "sha256": "a03ed94d911d6d4d3b1859867725031c21f10aa521b7378f6896cbdb3ea67759",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 4000,
+      "receivedSHA256": "a03ed94d911d6d4d3b1859867725031c21f10aa521b7378f6896cbdb3ea67759"
+    },
+    {
+      "path": "js/arcade.js",
+      "bytes": 70028,
+      "sha256": "c5e7f59121bb1010373f910ddd1822d36b1d726fcba811589a5525100e552d56",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 70028,
+      "receivedSHA256": "c5e7f59121bb1010373f910ddd1822d36b1d726fcba811589a5525100e552d56"
+    },
+    {
+      "path": "bridge.js",
+      "bytes": 16996,
+      "sha256": "d728ecb094a47e8de58c77033c6b6ba79ecb83f43809001a15e45cdbb64104c1",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 16996,
+      "receivedSHA256": "d728ecb094a47e8de58c77033c6b6ba79ecb83f43809001a15e45cdbb64104c1"
+    },
+    {
+      "path": "activity.js",
+      "bytes": 3336,
+      "sha256": "e72326d3c03b73db66bb32308976fe3510ddbd82ac066a72ba77f241661fd433",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 3336,
+      "receivedSHA256": "e72326d3c03b73db66bb32308976fe3510ddbd82ac066a72ba77f241661fd433"
+    },
+    {
+      "path": "admin.js",
+      "bytes": 26141,
+      "sha256": "6d6cefbe0006a53747420dcb3e57151d94f8af6ca3211ab8d43b488a852a9e9a",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 26141,
+      "receivedSHA256": "6d6cefbe0006a53747420dcb3e57151d94f8af6ca3211ab8d43b488a852a9e9a"
+    },
+    {
+      "path": "story.js",
+      "bytes": 6470,
+      "sha256": "a3da3c9fcdf001d1bdd3f0bd980fd9010b9f1c3360c1ec97d24ecb1507379686",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 6470,
+      "receivedSHA256": "a3da3c9fcdf001d1bdd3f0bd980fd9010b9f1c3360c1ec97d24ecb1507379686"
+    },
+    {
+      "path": "launcher.js",
+      "bytes": 3612,
+      "sha256": "fa14fc71edec5761fa2a7088e761ed2280597fba210060e4b2d60d95e6a7061a",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 3612,
+      "receivedSHA256": "fa14fc71edec5761fa2a7088e761ed2280597fba210060e4b2d60d95e6a7061a"
+    },
+    {
+      "path": "plaza.js",
+      "bytes": 13077,
+      "sha256": "7dad76272ce555015e30719ccef84a64098b743b55d1927212f409239eccbc57",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 13077,
+      "receivedSHA256": "7dad76272ce555015e30719ccef84a64098b743b55d1927212f409239eccbc57"
+    },
+    {
+      "path": "phone.js",
+      "bytes": 5155,
+      "sha256": "f3a2ab3af968304d3fb68808a0f12495ee66c3af20e375eaf5341006584f5806",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 5155,
+      "receivedSHA256": "f3a2ab3af968304d3fb68808a0f12495ee66c3af20e375eaf5341006584f5806"
+    },
+    {
+      "path": "passport.js",
+      "bytes": 4436,
+      "sha256": "aef56e81203eb8f4f9f6fdb31bc5a30cb6f354ca19151a8bb66af895abf77798",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 4436,
+      "receivedSHA256": "aef56e81203eb8f4f9f6fdb31bc5a30cb6f354ca19151a8bb66af895abf77798"
+    },
+    {
+      "path": "evm.js",
+      "bytes": 949657,
+      "sha256": "c527250692c3c8053d018514d7ef2529dabb252897c1bf0ed0c5467c708cad11",
+      "exact": true,
+      "gitLF": false,
+      "vercelToolbar": false,
+      "receivedBytes": 949657,
+      "receivedSHA256": "c527250692c3c8053d018514d7ef2529dabb252897c1bf0ed0c5467c708cad11"
+    }
+  ]
+}

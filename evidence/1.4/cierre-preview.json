@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "parcial": false,
+  "modo": "ensayo",
+  "inicio": "2027-01-01T03:27:31.687Z",
+  "fin": "2027-01-01T03:28:51.840Z",
+  "vencida": false,
+  "corte": "2027-01-01T03:28:51.879Z",
+  "totales": {
+    "pases": 2,
+    "jugadoresCaza": 0,
+    "partidasCaza": 0,
+    "duplas": 1,
+    "sellos": 0,
+    "rutas": 0,
+    "recuperaciones": 1,
+    "jugadoresDupla": 2,
+    "duplasMoviles": 1,
+    "primerPase15s": 1,
+    "completos": 2,
+    "habilitadosBrisa": 2
+  },
+  "minutos": [
+    {
+      "minuto": 0,
+      "pases": 2,
+      "jugadoresCaza": 0,
+      "partidasCaza": 0,
+      "duplas": 0,
+      "sellos": 0,
+      "rutas": 0,
+      "recuperaciones": 0,
+      "jugadoresDupla": 0,
+      "duplasMoviles": 0,
+      "primerPase15s": 0,
+      "completos": 0,
+      "habilitadosBrisa": 0
+    },
+    {
+      "minuto": 1,
+      "pases": 0,
+      "jugadoresCaza": 0,
+      "partidasCaza": 0,
+      "duplas": 1,
+      "sellos": 0,
+      "rutas": 0,
+      "recuperaciones": 1,
+      "jugadoresDupla": 2,
+      "duplasMoviles": 1,
+      "primerPase15s": 1,
+      "completos": 2,
+      "habilitadosBrisa": 2
+    }
+  ]
+}

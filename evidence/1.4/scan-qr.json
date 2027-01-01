@@ -1,0 +1,44 @@
+{
+  "origin": "https://welcome-trip-brisa-7p1fyx.vercel.app",
+  "decoder": "jsQR 1.4.0",
+  "synthetic": true,
+  "hardwareUsed": false,
+  "joinedFromPixels": true,
+  "rows": [
+    {
+      "view": "station",
+      "width": 1366,
+      "height": 768,
+      "displayed": 152,
+      "correct": true
+    },
+    {
+      "view": "station",
+      "width": 1920,
+      "height": 1080,
+      "displayed": 214,
+      "correct": true
+    },
+    {
+      "view": "station",
+      "width": 1280,
+      "height": 720,
+      "displayed": 136,
+      "correct": true
+    },
+    {
+      "view": "projector",
+      "width": 1280,
+      "height": 720,
+      "displayed": 136,
+      "correct": true
+    },
+    {
+      "view": "projector",
+      "width": 1920,
+      "height": 1080,
+      "displayed": 214,
+      "correct": true
+    }
+  ]
+}

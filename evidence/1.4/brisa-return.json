@@ -1,0 +1,22 @@
+{
+  "isolated": true,
+  "otp": "test adapter",
+  "credentials": "synthetic signed ES256",
+  "provider": "local EthereumJS VM",
+  "realEmails": 0,
+  "publicTransactions": 0,
+  "loginCount": 3,
+  "created": 1,
+  "signatureCount": 1,
+  "issueCount": 1,
+  "claims": 1,
+  "returningFirebase": 0,
+  "returningRequests": 25,
+  "realIssuance": false,
+  "duplicateRejected": true,
+  "recoveredAfterClose": true,
+  "failedClosed": true,
+  "logoutCleared": true,
+  "secondPersonEmpty": true,
+  "firebase": "isolated module adapter"
+}
