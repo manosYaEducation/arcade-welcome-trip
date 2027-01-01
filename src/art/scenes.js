@@ -131,7 +131,7 @@ export function flightScene(c,s,player,kind,t,demo=false){
       const v=PRIZES[s.hit],col=v>0?gold:pink;
       burst(c,x,y,s.flash/.45,col);tag(c,(v>0?'+':'')+v,x+115,y-45,col);
     }
-    tip(c,'★  +1      Conchita  +3      Nube  −2');
+    tip(c,player.locale==='en'?'★  +1      Shell  +3      Cloud  −2':'★  +1      Conchita  +3      Nube  −2');
   }
   c.restore();
 }

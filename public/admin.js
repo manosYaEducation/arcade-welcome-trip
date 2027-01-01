@@ -23,12 +23,12 @@
     <div class="ad-actions"><button id="opsExport" class="secondary">Descargar resumen CSV</button><button id="storySave" class="secondary">Historial JSON</button><button id="opsPin">Bloquear panel</button><button id="opsClose" class="ad-warn">Cerrar sala</button></div>
     <h3>Bitácora de la feria</h3>
       <label>Historial y últimos 10 cierres<select id="storyArchive"><option value="">Jornada actual</option></select></label>
-      <p id="storyStatus" role="status"></p><p id="storyLines" style="white-space:pre-line"></p>
+      <p id="storyStatus" role="status"></p><p id="storyPilot"></p><p id="storyLines" style="white-space:pre-line"></p>
       <p>Ingresos móviles y actividad observada por minuto. El historial se guarda en este navegador. El ensayo local se borra al recargar. El JSON es un informe sin datos personales.</p><p>El resumen incluye totales y sellos por puesto. Los apodos, mensajes y cuentas de Instagram quedan fuera.</p>
   </section>
   <section id="opsPeople" hidden>
     <div class="ad-actions"><input type="search" id="visitorSearch" placeholder="Buscar por apodo" aria-label="Buscar por apodo" maxlength="18"><select id="visitorGroup" aria-label="Filtrar visitantes"><option value="all">Todos los pases</option><option value="here">Activos</option><option value="waiting">En fila</option><option value="away">Inactivos</option></select></div>
-    <p>Ranking de participantes activos por mejor puntaje y 10 puntos por puesto distinto. Al pausar un pase, se conserva su historial. Un visitante puede volver desde el celular.</p>
+    <p>El ranking suma tu récord de Cazaluces, 5 puntos por encendido de tu mejor dupla y 10 por puesto distinto. Al pausar un pase, se conserva su historial.</p>
     <div id="visitorList" class="rows"></div><button id="morePeople">Mostrar más</button>
   </section>
   <section id="opsShops" hidden>
@@ -61,7 +61,7 @@
   `);
   $('advice').insertAdjacentHTML('afterend','<div id="wall" hidden><canvas id="wallAvatar" width="92" height="92"></canvas><strong></strong><span></span></div>');
   const admin=$('admin'),wall=$('wall'),mode=trial.local?'ENSAYO LOCAL':trial.qr?'ENSAYO CON QR':'ESTACIÓN';
-  const members=()=>[...known.values()], points=p=>(p.best||0)+(p.items?.length||0)*10;
+  const members=()=>[...known.values()],points=window.rosterPoints;
   const news=[], posts=new Map(), approval=new Map(), writing=new Set(), seen=new Map();
   let currentTab='Home',limit=20,paused=false,spot=-1,nextTime=0,lastWall='',logNumber=0,pin='',simIndex=0;
   const element=(kind,s='',cls='')=>{const e=document.createElement(kind);e.className=cls;e.textContent=s;return e};
@@ -73,7 +73,7 @@
     return {all,here,n:all.length,turns:waiting.filter(p=>!p.away&&p!==active).length,
         first:all.filter(p=>p.items?.length).length,route:all.filter(p=>new Set(p.items||[]).size>=2).length,
         pairs:window.wtPairs||0,
-      stamps:all.reduce((n,p)=>n+(p.items?.length||0),0),games:all.reduce((n,p)=>n+(p.plays||0),0)};
+      stamps:all.reduce((n,p)=>n+(p.items?.length||0),0),games:all.reduce((n,p)=>n+(p.plays||0),0)+(window.wtPairs||0)};
   }
   function note(s){text('opsNote',s)}
   function addNews(msg,p=null){
@@ -86,12 +86,15 @@
     for(const p of known.values()){
       const old=seen.get(p.id);
       if(!old&&!p.replay)arrivals.push(p);
-      if((p.plays||0)>(old?.plays||0)){
+      if((old||!p.replay)&&(p.plays||0)>(old?.plays||0)){
         if(p.best>=20&&!(old?.best>=20))addNews(p.name+' ganó el pin de estrella en Cazaluces.',p);
         else addNews(p.name+' jugó Cazaluces. Mejor puntaje: '+(p.best||0)+'.',p);
       }
-      for(const id of p.items||[])if(!old?.items.includes(id))byShop.set(id,(byShop.get(id)||0)+1);
-      seen.set(p.id,{plays:p.plays||0,best:p.best||0,items:[...(p.items||[])]});
+      if((old||!p.replay)&&(p.duoPlays||0)>(old?.duoPlays||0)){
+        addNews(p.name+(p.duoLights>=2&&!(old?.duoLights>=2)?' desbloqueó a Brisa en Pásame la luz.':' terminó una partida en dupla.'),p);
+      }
+      if((old||!p.replay)&&(!p.replay||old?.activityReady))for(const id of p.items||[])if(!old?.items.includes(id))byShop.set(id,(byShop.get(id)||0)+1);
+      seen.set(p.id,{plays:p.plays||0,duoPlays:p.duoPlays||0,best:p.best||0,duoLights:p.duoLights||0,items:[...(p.items||[])],activityReady:Array.isArray(p.items)});
     }
     for(const [id,n] of byShop){
       const s=shops.find(s=>s.id===id);
@@ -243,7 +246,7 @@
     for(const p of all.slice(0,limit)){
       const row=element('div','','ad-row'),body=element('div','','grow'),pos=waiting.indexOf(p);
       body.append(element('b',p.name+' · '+points(p)+' pts'),
-        element('span',(p.away?'Inactivo':pos<0?'Activo':'Turno '+(pos+1))+' · '+(p.remote?'Celular':'Local')+' · '+rounds(p.plays)+' · Sellos '+(p.items?.length||0),'row-sub'));
+        element('span',(p.away?'Inactivo':pos<0?'Activo':'Turno '+(pos+1))+' · '+(p.remote?'Celular':'Local')+' · '+rounds((p.plays||0)+(p.duoPlays||0))+' · Sellos '+(p.items?.length||0),'row-sub'));
       row.append(portrait(p),body);
       if(!p.away){
         row.append(act('Dar turno',()=>{
@@ -275,7 +278,8 @@
   $('storyArchive').onchange=()=>WTstory.render();
   $('storySave').onclick=()=>WTstory.download();
   $('opsExport').onclick=()=>{
-    const s=stats(),rows=[['Indicador','Cantidad'],['Pases',s.n],['Activos',s.here.length],['En fila',s.turns],['Partidas de visitantes',s.games],['Sellos',s.stamps],['Luces de la feria',lights],['Meta de luces',settings.goal],['Pases que jugaron',s.all.filter(p=>p.plays).length]];
+    const s=stats(),rows=[['Indicador','Cantidad'],['Pases',s.n],['Activos',s.here.length],['En fila',s.turns],['Partidas de visitantes',s.games],['Sellos',s.stamps],['Luces de la feria',lights],['Meta de luces',settings.goal],['Pases que jugaron',s.all.filter(p=>p.plays||p.duoPlays).length]];
+    rows.push(['Pases de dupla confirmados',s.all.filter(p=>p.duoPlays).length],['Pases con Brisa habilitada en la demo',s.all.filter(p=>p.best>=10||p.duoLights>=2).length],['Ensayo fuera del piloto',trial.local||trial.qr?1:0]);
     rows.push(['Pases con al menos un sello',s.first],['Pases con dos o más puestos distintos',s.route],['Porcentaje del total con dos puestos distintos',s.n?Math.round(100*s.route/s.n):''],['Partidas completas en esta estación entre dos visitantes',s.pairs]);
     for(const b of stallDesk.list())rows.push(['Sellos puesto '+b.id,s.all.filter(p=>p.items?.includes(b.id)).length]);
     const csv='\ufeff'+rows.map(r=>r.join(';')).join('\r\n'),file=new Blob([csv],{type:'text/csv;charset=utf-8;'});
@@ -340,6 +344,7 @@
   $('testReset').onclick=simulate(()=>{
     if(!confirm('¿Borrar los pases, mensajes y puntajes de este ensayo local? Las fichas de puestos se conservan.'))return;
     known.clear();waiting.length=0;recent.length=0;seen.clear();news.length=0;posts.clear();approval.clear();simIndex=0;
+    WTstory.resetTrial();
     crowd=hosts.map((h,i)=>{h.best=0;h.plays=0;h.hat=false;return spawn(h,i)});
     lights=0;served=hosts.length;arrival=0;pick(hosts[1]);updateSelectors();boardCount();return 'Ensayo reiniciado. Los datos de la feria siguen intactos.'
   });
@@ -363,7 +368,7 @@
     watchMilestones();renderWall();
     if(!admin.open)return;
     showSummary();
-    const fingerprint=members().map(p=>[p.id,p.away,p.name,p.lookCode,p.plays,p.items?.length,waiting.includes(p)].join('/')).join('|');
+      const fingerprint=members().map(p=>[p.id,p.away,p.name,p.lookCode,p.plays,p.duoPlays,p.items?.length,waiting.includes(p)].join('/')).join('|');
     if(snapshot!==fingerprint){
       snapshot=fingerprint;
       if(currentTab==='People')renderPeople();if(currentTab==='Shops')renderStalls();if(currentTab==='Board')renderBoard();

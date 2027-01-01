@@ -58,7 +58,7 @@ lab(async({base,browser})=>{
    await wait(guest,'mine');
    assert.equal(await guest.locator('#wt-again').count(),0);
    assert.equal(await guest.evaluate(()=>load('wt1-passport',null)),null);
-   await click(guest,'mine');await text(guest,'proof','balanceOf = 0');
+   await click(guest,'mine');await guest.click('#wt-panel details summary');await text(guest,'proof','balanceOf = 0');
    assert.deepEqual(logs,[]);
    const r={contexts:3,trail:true,codeMatched:true,extraBlocked:true,reuseBlocked:true,sourceBalance:1,guestBalance:0,guestSaved:false,rounds:1,errors:0};
    fs.writeFileSync('artifacts/handoff.json',JSON.stringify(r,null,2));console.log('Vuelo completo',r);

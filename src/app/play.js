@@ -3,6 +3,7 @@ import {freshFlight,stepFlight} from '../flight/game.js';
 import {duoScene,flightScene} from '../art/scenes.js';
 import {Camera} from '../duo/camera.js';
 import {OnlineRound} from '../online/sync.js';
+import {recordDuo} from '../duo/replay.js';
 
 // Solo efectos breves de interacción. Se habilitan con el primer gesto del usuario.
 let audio, enabled=false;
@@ -32,6 +33,7 @@ export function runGame({canvas,game,players,kind,mode,report,pads,done,abort,ro
   const online=room?new OnlineRound(room):null;
   let help=mode==='practice',withHelp=help,prevMessage='',lastDraw=0;
   const duo=game==='duo',s=duo?freshDuo():freshFlight();
+  const recording=duo&&!online&&mode==='keys'?recordDuo(s):null;
   function say(message){if(message!==prevMessage){report(message);prevMessage=message}}
   function stop(){
     if(dead)return;
@@ -146,7 +148,8 @@ export function runGame({canvas,game,players,kind,mode,report,pads,done,abort,ro
         return;
       }
       if(!calibrate&&!paused){
-        stepDuo(s,values,dt,beep);
+        if(recording)recording.advance(values,dt,beep);
+        else stepDuo(s,values,dt,beep);
         const hint=instruction(s);
         if(!camera)say((help?'Con guía · ':'')+(s.phase==='relay'?
           (s.from?(help?'Suelta W. La guía te devuelve la luz.':'Mantén ↑ y suelta W para devolverla.'):
@@ -166,7 +169,8 @@ export function runGame({canvas,game,players,kind,mode,report,pads,done,abort,ro
     }
     if(now-activeAt>14000&&(!camera||camera.detector))say('Mueve los controles. El turno se libera en '+Math.max(0,Math.ceil(IDLE-(now-activeAt)*.001))+' s.');
     if(s.finished)finish({score:s.score,finished:true,beams:s.beams,passes:s.passes,
-      record:s.record,practice:withHelp,withBrisa:!duo&&kind===5,mode});
+      record:s.record,firstPassSeconds:s.firstPassSeconds,buttons:recording?.export(),
+      practice:withHelp,withBrisa:!duo&&kind===5,mode});
   }
   frame=requestAnimationFrame(animate);
   return stop;

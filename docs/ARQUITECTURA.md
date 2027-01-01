@@ -1,12 +1,12 @@
 # Arquitectura de Welcome Trip
 
-La base jugable 1.0 mantiene estos cuatro flujos en 1.2. El [anexo con los diagramas de la nueva versión](VERSION-1.2.md) cubre la ruta de puestos y la autorización temporal entre equipos.
+La base jugable conserva estos cuatro flujos. El [anexo de la versión 1.2](VERSION-1.2.md) cubre la ruta de puestos y la autorización temporal entre equipos. La [versión 1.3](VERSION-1.3.md) agrega los diagramas de la dupla móvil, la reconstrucción de una ronda y el ensayo en Fuji.
 
 El acceso directo es [arcade.html](../public/arcade.html). La estación y el pasaporte de feria montan el mismo juego en una ventana interna. La edición portátil incluye el juego y los recursos de cámara en un archivo HTML. La invitación requiere la versión web.
 
 ## Componentes y responsabilidades
 
-El código nuevo vive en `src`. Los archivos del prototipo anterior que siguen activos permanecen en `public`. El compilador genera dos archivos web. `js/arcade.js` controla las vistas y las partidas. `evm.js` corre en un trabajador independiente y se carga al abrir un pasaporte o Vuelo de Brisa.
+El código de la experiencia vive en `src`. La estación, el teléfono y sus adaptadores se mantienen en `public`. El compilador genera `js/arcade.js`, `evm.js`, `js/fuji.js`, `js/ensayo.json` y `js/contratos.txt`. La EVM local se carga al reclamar, mostrar un pase desbloqueado, consultar expresamente el contrato o leer una edición ya entregada. La pantalla de Fuji usa su propia entrada. La función `api/replay.mjs` comparte el motor de botones con el juego.
 
 ```mermaid
 classDiagram

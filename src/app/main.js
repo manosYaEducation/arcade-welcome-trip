@@ -4,6 +4,7 @@ import {IDS,GAMES,THRESHOLD,newPass,readPass,canClaim,award,closeFair,companion 
 import {hero,companion,sprite,rect,ink,mint} from '../art/sprites.js';
 import {freshDuo,coach,stepDuo,GOAL} from '../duo/game.js';
 import {freshFlight} from '../flight/game.js';
+import {matchesReplay} from '../duo/replay.js';
 import {duoScene,flightScene,passportCover,cazaCover} from '../art/scenes.js';
 import {runGame,audioOn} from './play.js';
 import {parseInvite,asPlayer,TTL} from '../online/protocol.js';
@@ -42,7 +43,7 @@ const canvas=el('board'),c=canvas.getContext('2d'),panel=el('panel');
 const ledger=new LedgerClient();
 let profiles,passes,pilot='A',game='duo',epoch=0,proof=null,lastClaim=null,adapter=null;
 let running,shown=!embedded,phase='home',sound=false,preview=freshDuo(),flight=freshFlight();
-let room=null,mode='keys',saveWorks=true,editSeat='A',lastResult=null;
+let room=null,mode='keys',saveWorks=true,editSeat='A',replayRequest=null;
 let transfer=null,visitor=null;
 const stationMemory=new Map();
 const actor=()=>profiles[pilot];
@@ -62,9 +63,18 @@ function restore(options={}){
     passes[k]=readPass(options.station?stationMemory.get(who.id):old.passes?.[k]);
     if(options.station&&who.id)stationMemory.set(who.id,passes[k]);
     const best=options.station?who.best:i===0&&options.phone?options.best:0;
-    if(best>=THRESHOLD&&!passes[k].source&&!passes[k].issued)passes[k].source='caza';
+    const duo=options.station?{best:who.duoBest,beams:who.duoLights}:i===0&&options.phone?options.duo:null;
+    importScores(passes[k],best,duo);
   }
   pilot='A';clearLedger();saveWorks=true;
+}
+function importScores(ps,best,duo){
+  const safe=(n,cap)=>Number.isSafeInteger(n)&&n>=0&&n<=cap?n:0;
+  ps.best.caza=Math.max(ps.best.caza,safe(best,100000));
+  ps.best.duo=Math.max(ps.best.duo,safe(duo?.best,5000));
+  if(ps.issued||ps.source&&ps.source!=='practica')return;
+  if(safe(duo?.beams,24)>=GOAL)ps.source='duo';
+  else if(safe(best,100000)>=THRESHOLD)ps.source='caza';
 }
 function persist(){
   if(adapter?.station)return;
@@ -98,7 +108,7 @@ function chooseAvatar(id){
         clearLedger();profiles[id]=safeProfile(p,1);
         adapter.players[IDS.indexOf(id)]=p;
         passes[id]=readPass(stationMemory.get(p.id));
-        if(!passes[id].issued&&p.best>=THRESHOLD)passes[id].source='caza';
+        importScores(passes[id],p.best,{best:p.duoBest,beams:p.duoLights});
         stationMemory.set(p.id,passes[id]);home();
       };
       el('options').append(b);
@@ -136,8 +146,9 @@ function unlock(){
   running();running=null;adapter?.inGame?.(false,[]);
 }
 function change(next){
+  replayRequest?.abort();replayRequest=null;
   epoch++;unlock();zoom(false);cover();message();
-  phase=next;dock.dataset.phase=phase;
+  phase=next;dock.dataset.phase=phase;schedulePreview();
   const playing=next==='game',constrained=playing||next==='link'||next==='invite';
   el('pass').disabled=constrained;
   el('pass').querySelector('i').hidden=!IDS.some(id=>canClaim(passes[id]));
@@ -152,7 +163,7 @@ function change(next){
 }
 function home(key=game,msg=''){
   if(!GAMES.includes(key))key='duo';
-  endRoom();game=key;lastResult=null;
+  endRoom();game=key;
   const ticket=change('home');
   const info=selectedGame(),duo=game==='duo';
   if(game==='vuelo')proof=null;
@@ -179,6 +190,11 @@ function home(key=game,msg=''){
   listen('invite',()=>connect());
   message(msg);
   if(game==='vuelo'){
+    if(!IDS.some(id=>passes[id].issued)){
+      write('kind','Rotor · Dron de inicio');
+      write('check','Sin mascota reclamada. Puedes jugar al tiro con Rotor.'+(actor().trail?' · Estela de mar activa':''));
+      return;
+    }
     const btn=el('keys');btn.disabled=true;
     ledger.read(passes,pilot).then(value=>{
       if(ticket!==epoch)return;proof=value;
@@ -266,6 +282,9 @@ function start(input) {
   if(adapter.station&&seats.some(k=>adapter.players[IDS.indexOf(k)]?.away)){
     home('duo','Uno de los pases salió de la plaza. Elige otra persona.');return;
   }
+  if(adapter.station&&seats.some(k=>adapter.players[IDS.indexOf(k)]?.saving)){
+    home('duo','Se está guardando la ronda anterior. Espera la confirmación.');return;
+  }
   const team=online?roomPair():duo?pair():[visitor||actor()];
   mode=input;
   const ticket=change('game');
@@ -315,23 +334,72 @@ function complete(result,seats){
   pilot=seats[0];
   if(result.practice)endRoom();
   if(room){room.round++;room.input(false,true,0)}
-  persist();lastResult=result;
-  if(!result.practice)adapter.completed?.(game,result,seats);
-  change('result');
+  persist();
+  const trace=result.buttons;
+  delete result.buttons;
+  const sendPair=!result.practice&&adapter.completed?.(game,result,seats);
+  const ticket=change('result');
   const achieved=game==='duo'?result.beams>=GOAL:game==='caza'?result.score>=THRESHOLD:result.withBrisa;
   const label=game==='duo'?(achieved?'¡Faro encendido!':'¡Casi lo tienen!'):game==='vuelo'?(result.withBrisa?'¡Volaste con Brisa!':'¡Buen vuelo!'):'¡Luces reunidas!';
   cover(label,result.score+' PUNTOS');
-  const meter=game==='duo'?row('Pases de luz',result.passes)+row('Encendidos',result.beams+' / '+GOAL)+row('Mejor racha',result.record):
+  const meter=game==='duo'?row('Pases de luz',result.passes)+row('Encendidos',result.beams+' · Meta '+GOAL)+row('Mejor racha',result.record):
     row('Puntaje',result.score)+row('Tu récord',pass().best[game]);
   const copy=canClaim(pass())?(seats.length===2?'Los dos pases pueden reclamar a Brisa por separado.':'Tu pase ya puede reclamar a Brisa.'):
     pass().issued?'Brisa ya está en tu pasaporte.':game==='duo'?'Completen dos encendidos para conseguir a Brisa.':'Para ganar a Brisa, junta 10 luces en Cazaluces o enciende dos veces el faro.';
   panel.innerHTML=title(result.practice?'PRÁCTICA · FUERA DEL RANKING':result.online?'DUPLA EN LÍNEA':'RESULTADO DE PARTIDA',result.score+' puntos')+
     '<div class="wt-stats">'+meter+'</div><p>'+copy+'</p>'+
+    (sendPair?'<p class="wt-note" role="status" id="wt-sync"></p>'+button('retryPair','Reintentar envío','chain','wt-link'):'')+
     (canClaim(pass())?mainButton('claimGo','Ir a reclamar a Brisa','ticket'):button('claimGo','Ver pasaporte','ticket'))+
-    button('again',room?'Revancha en la misma sala':'Jugar otra vez','play')+back();
+    button('again',room?'Revancha en la misma sala':'Jugar otra vez','play')+back()+
+    (trace&&linkable?'<details class="wt-proof" id="wt-compare"><summary>Comprobar la partida en el servidor</summary>'+
+      '<p class="wt-note" id="wt-compareNote" role="status">Si aceptan, se envían solo los botones de esta ronda y la versión del juego. El servidor recibe su IP al conectarse. La revisión no otorga premios.</p>'+
+      button('replay','Enviar y recalcular','chain','wt-link')+'</details>':'');
+  if(el('replay'))bindReplay(ticket,result,trace);
   listen('claimGo',()=>passport());
+  if(sendPair){
+    const sync=async()=>{
+      el('retryPair').hidden=true;el('again').disabled=true;
+      write('sync','Guardando la partida en los dos celulares…');
+      try{
+        await sendPair();
+        if(ticket!==epoch)return;
+        write('sync',achieved?'✓ Ambos pases actualizados. Abran «Brisa y mis juegos» en sus celulares.':'✓ Partida registrada en los dos pases.');
+      }catch{
+        if(ticket!==epoch)return;
+        write('sync','No se confirmó la partida. Revisa la conexión y vuelve a intentar antes de salir.');
+        el('retryPair').hidden=false;
+      }finally{if(ticket===epoch)el('again').disabled=false}
+    };
+    listen('retryPair',sync);sync();
+  }
   listen('back',()=>home());
   listen('again',()=>{if(room?.round>20){home('duo','Crea una sala nueva para continuar.');return}start(mode)});
+}
+function bindReplay(ticket,result,buttons){
+  const btn=el('replay');
+  btn.onclick=async()=>{
+    if(btn.disabled||ticket!==epoch)return;
+    btn.disabled=true;
+    const ctrl=replayRequest=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),9000);
+    write('compareNote','El servidor está reconstruyendo la ronda…');
+    try{
+      const r=await fetch('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
+        cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal,body:JSON.stringify({version:1,buttons})});
+      if(!r.ok)throw Error('Servidor no disponible');
+      const echo=await r.json();
+      if(ticket!==epoch||ctrl.signal.aborted)return;
+      const matches=matchesReplay(result,echo);
+      write('compareNote',matches?'✓ Coinciden '+echo.score+' puntos, '+echo.passes+' pases y '+echo.beams+
+        ' encendidos. Esta revisión comprueba el cálculo. No acredita a las personas ni emite a Brisa.':
+        'El resultado del servidor es distinto. Esta ronda no se puede confirmar.');
+      btn.hidden=true;
+    }catch{
+      if(ticket!==epoch)return;
+      write('compareNote','No pudimos comparar la ronda. Puedes volver a intentarlo. Tu juego sigue disponible.');
+      btn.disabled=false;
+    }finally{clearTimeout(timer);if(replayRequest===ctrl)replayRequest=null}
+  };
 }
 function passport(){
   endRoom();proof=null;
@@ -368,13 +436,29 @@ function passport(){
     const event=lastClaim?.id===pilot?'Última entrega · TransferSingle × 1\n':'';
     write('proof',event+'Pase '+pilot+' · ID '+v.edition+'\nbalanceOf = '+v.balance+'\nContrato local '+v.contract+'\nCuenta ficticia '+v.owner);
   }
-  write('proof','Leyendo contrato…');
-  const claim=el('claim');if(claim)claim.disabled=true;
-  ledger.read(passes,pilot).then(v=>{
-    if(ticket!==epoch)return;
-    proof=v;details(v);
-    if(claim)claim.disabled=false;
-  }).catch(()=>{if(ticket===epoch){write('proof','Simulador no disponible.');message('No pudimos leer la simulación. Vuelve a abrir el pasaporte.')}});
+  // Los visitantes que solo miran su pasaporte no necesitan descargar la EVM.
+  if(!can&&!IDS.some(id=>passes[id].issued)){
+    write('proof','Abre este detalle para consultar el contrato de prueba.');
+    const detailsBox=el('proof').parentElement;
+    detailsBox.ontoggle=()=>{
+      if(ticket!==epoch||!detailsBox.open)return;
+      detailsBox.ontoggle=null;
+      readProof();
+    };
+    return;
+  }
+  function readProof(){
+    write('proof','Leyendo contrato…');
+    const claim=el('claim');if(claim)claim.disabled=true;
+    ledger.read(passes,pilot).then(v=>{
+      if(ticket!==epoch)return;
+      proof=v;details(v);
+      if(claim)claim.disabled=false;
+    }).catch(()=>{if(ticket===epoch){write('proof','Simulador no disponible.');message('No pudimos leer la simulación. Vuelve a abrir el pasaporte.')}});
+  }
+  readProof();
+  const claim=el('claim');
+  if(!claim)return;
   listen('claim',async()=>{
     if(!canClaim(ps)||claim.disabled)return;
     const id=pilot;claim.disabled=true;write('claim','Comprobando entrega…');
@@ -498,7 +582,8 @@ function flightLink(key=''){
 
 function leave(){
   if(!shown)return;
-  shown=false;epoch++;
+  shown=false;epoch++;schedulePreview();replayRequest?.abort();replayRequest=null;
+  panel.replaceChildren();
   unlock();endRoom();clearLedger();zoom(false);
   if(embedded)dock.close();
   adapter?.closed?.();
@@ -533,13 +618,18 @@ function thumbs(){
     }else companion(g,5,77,56,5,.3);
   }
 }
-let frameAt=0;
+let frameAt=0,previewFrame;
+function schedulePreview(){
+  cancelAnimationFrame(previewFrame);
+  if(shown&&phase!=='game'&&!document.hidden)previewFrame=requestAnimationFrame(attract);
+}
 function attract(ms){
-  requestAnimationFrame(attract);
-  if(!shown||phase==='game'||document.hidden||ms-frameAt<33)return;
+  if(!shown||phase==='game'||document.hidden)return;
+  previewFrame=requestAnimationFrame(attract);
+  if(ms-frameAt<33)return;
   const dt=Math.min(.1,(ms-frameAt)*.001),t=ms/1000;frameAt=ms;
   const b=el('bird'),g=b.getContext('2d');g.clearRect(0,0,78,64);companion(g,5,41,32,3,t*.55);
-  if(phase==='pass')passportCover(c,actor(),verified()?5:2,t);
+  if(phase==='pass')passportCover(c,actor(),verified()||canClaim(pass())?5:2,t);
   else if(game==='vuelo')flightScene(c,flight,visitor||actor(),visitor||verified()?5:2,t,true);
   else if(game==='caza')cazaCover(c,actor(),t);
   else{
@@ -567,6 +657,7 @@ window.addEventListener('keydown',e=>{
   if(phase!=='home')home();else if(embedded)leave();
 });
 window.addEventListener('pagehide',leave);
+document.addEventListener('visibilitychange',schedulePreview);
 // En un navegador ya abierto, pegar otro enlace solo cambia el fragmento.
 window.addEventListener('hashchange',()=>{
   if(embedded||!linkable||!location.hash)return;
@@ -582,8 +673,7 @@ window.addEventListener('hashchange',()=>{
 window.addEventListener('pageshow',evt=>{if(evt.persisted&&!embedded)open()});
 if(localOnly)write('location','Edición sin conexión');
 else if(embedded)write('location','Prueba en este equipo');
-else el('location').innerHTML='<a href="./">Abrir la plaza de la feria ↗</a>';
+else el('location').innerHTML='<a href="fuji.html">Probar en Fuji ↗</a> &nbsp; · &nbsp; <a href="./">Abrir la plaza de la feria ↗</a>';
 if(embedded)window.WelcomeArcade={open,publicBoard:()=>shown&&phase==='game'?canvas:null};
 else open();
 thumbs();
-requestAnimationFrame(attract);

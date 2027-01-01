@@ -17,11 +17,14 @@ export function makeBrisaReader({request,contract,timeoutMs=4000}){
     let owner;
     try{owner=address(verifiedAccount)}catch{return answer('invalid-account')}
     let timer;
+    const controller=new AbortController();
     const read=async()=>{
-      const chain=await request({method:'eth_chainId',params:[]});
+      const chain=await request({method:'eth_chainId',params:[]},{signal:controller.signal});
+      if(controller.signal.aborted)return answer('timeout');
       if(typeof chain!=='string'||!/^0x[0-9a-f]+$/i.test(chain)||BigInt(chain)!==FUJI)return answer('wrong-network');
       const data=erc1155.encodeFunctionData('balanceOf',[owner,BRISA]);
-      const encoded=await request({method:'eth_call',params:[{to:target,data},'latest']});
+      const encoded=await request({method:'eth_call',params:[{to:target,data},'latest']},{signal:controller.signal});
+      if(controller.signal.aborted)return answer('timeout');
       if(typeof encoded!=='string'||!/^0x[0-9a-f]{64}$/i.test(encoded))return answer('invalid-response');
       const [count]=erc1155.decodeFunctionResult('balanceOf',encoded);
       if(count===0n)return answer('no-pass');
@@ -29,7 +32,7 @@ export function makeBrisaReader({request,contract,timeoutMs=4000}){
       return answer('balance-of',true);
     };
     try{
-      const expires=new Promise(resolve=>{timer=setTimeout(()=>resolve(answer('timeout')),timeoutMs)});
+      const expires=new Promise(resolve=>{timer=setTimeout(()=>{resolve(answer('timeout'));controller.abort()},timeoutMs)});
       return await Promise.race([read(),expires]);
     }catch{return answer('unavailable')}
     finally{clearTimeout(timer)}

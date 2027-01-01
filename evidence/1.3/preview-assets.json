@@ -1,0 +1,169 @@
+{
+  "origin": "https://arcade-welcome-trip-fv0hn060c-alphadocere-gmailcoms-projects.vercel.app",
+  "checkedUTC": "2027-01-01T02:21:50.120Z",
+  "matched": 18,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 5876,
+      "sha256": "b20173e2a169f3017f9100feb96739889400c08fdcdebd5890da4a379a7b9937",
+      "exact": false,
+      "vercelToolbar": true,
+      "receivedBytes": 6039,
+      "receivedSHA256": "9b9ec5e550b54a3e972cb36948889a38a9ca91cfbd00d1f7c548c2bcb8527d07"
+    },
+    {
+      "path": "phone.html",
+      "bytes": 1957,
+      "sha256": "7dc939ea42ce8d7ee361e485e633d85f988c47c099bdc5693b1250f66f4ac99c",
+      "exact": false,
+      "vercelToolbar": true,
+      "receivedBytes": 2120,
+      "receivedSHA256": "bcbe61adc63137ac7afff35a126be9aa4f69ed3a6b0b2230c6c6a3de51e8676a"
+    },
+    {
+      "path": "arcade.html",
+      "bytes": 1247,
+      "sha256": "ae3c56ccdb7e910ffb910ec7d5b0d9e2f6af750d367dc88f055f540e584336be",
+      "exact": false,
+      "vercelToolbar": true,
+      "receivedBytes": 1410,
+      "receivedSHA256": "bc2aa7830a3d86e6cb2dcc505818102281bfbf303772bd765d75ab10a81e661f"
+    },
+    {
+      "path": "fuji.html",
+      "bytes": 2845,
+      "sha256": "16401acf0fb8e4da8cf94bd4f862a45f08f4516f4da98d77066928066bd42da3",
+      "exact": false,
+      "vercelToolbar": true,
+      "receivedBytes": 3008,
+      "receivedSHA256": "f7e0d28b8b15e20de57838f6a0cae91362e9cf8eeb5b7b351170283993b1ff78"
+    },
+    {
+      "path": "fuji.css",
+      "bytes": 5324,
+      "sha256": "bd51551c9dc8b29ae12bc0d228eb20e0b5a102509f4dc08d1695c763303492e0",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 5324,
+      "receivedSHA256": "bd51551c9dc8b29ae12bc0d228eb20e0b5a102509f4dc08d1695c763303492e0"
+    },
+    {
+      "path": "js/fuji.js",
+      "bytes": 36653,
+      "sha256": "f4c7397fba5a6c07342fa0312b94ae105b559b7824301eaac424f4dca7367784",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 36653,
+      "receivedSHA256": "f4c7397fba5a6c07342fa0312b94ae105b559b7824301eaac424f4dca7367784"
+    },
+    {
+      "path": "js/ensayo.json",
+      "bytes": 13663,
+      "sha256": "48814215a0119d45c7dbe794ca225c7c8d7b6a7ea9c36efcd8e5a54bd52042a1",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 13663,
+      "receivedSHA256": "48814215a0119d45c7dbe794ca225c7c8d7b6a7ea9c36efcd8e5a54bd52042a1"
+    },
+    {
+      "path": "js/contratos.txt",
+      "bytes": 2801,
+      "sha256": "8c0959aff8b8a1a193bfa9735ddcdbe0198091321cf51b4da57e2ebb3ca8ad68",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 2801,
+      "receivedSHA256": "8c0959aff8b8a1a193bfa9735ddcdbe0198091321cf51b4da57e2ebb3ca8ad68"
+    },
+    {
+      "path": "js/arcade.js",
+      "bytes": 69626,
+      "sha256": "c35c8734839c1aaf1505e55aeefe86ba2b86828911d72a10bc8500b2b0924c0b",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 69626,
+      "receivedSHA256": "c35c8734839c1aaf1505e55aeefe86ba2b86828911d72a10bc8500b2b0924c0b"
+    },
+    {
+      "path": "bridge.js",
+      "bytes": 16996,
+      "sha256": "d728ecb094a47e8de58c77033c6b6ba79ecb83f43809001a15e45cdbb64104c1",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 16996,
+      "receivedSHA256": "d728ecb094a47e8de58c77033c6b6ba79ecb83f43809001a15e45cdbb64104c1"
+    },
+    {
+      "path": "activity.js",
+      "bytes": 3336,
+      "sha256": "e72326d3c03b73db66bb32308976fe3510ddbd82ac066a72ba77f241661fd433",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 3336,
+      "receivedSHA256": "e72326d3c03b73db66bb32308976fe3510ddbd82ac066a72ba77f241661fd433"
+    },
+    {
+      "path": "admin.js",
+      "bytes": 25750,
+      "sha256": "b5eea5df76ed594d936932109ba5cf3de15e326ea77a5f17389c5ecf2b72f7fc",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 25750,
+      "receivedSHA256": "b5eea5df76ed594d936932109ba5cf3de15e326ea77a5f17389c5ecf2b72f7fc"
+    },
+    {
+      "path": "story.js",
+      "bytes": 6470,
+      "sha256": "a3da3c9fcdf001d1bdd3f0bd980fd9010b9f1c3360c1ec97d24ecb1507379686",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 6470,
+      "receivedSHA256": "a3da3c9fcdf001d1bdd3f0bd980fd9010b9f1c3360c1ec97d24ecb1507379686"
+    },
+    {
+      "path": "launcher.js",
+      "bytes": 3612,
+      "sha256": "fa14fc71edec5761fa2a7088e761ed2280597fba210060e4b2d60d95e6a7061a",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 3612,
+      "receivedSHA256": "fa14fc71edec5761fa2a7088e761ed2280597fba210060e4b2d60d95e6a7061a"
+    },
+    {
+      "path": "plaza.js",
+      "bytes": 13077,
+      "sha256": "7dad76272ce555015e30719ccef84a64098b743b55d1927212f409239eccbc57",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 13077,
+      "receivedSHA256": "7dad76272ce555015e30719ccef84a64098b743b55d1927212f409239eccbc57"
+    },
+    {
+      "path": "phone.js",
+      "bytes": 5155,
+      "sha256": "f3a2ab3af968304d3fb68808a0f12495ee66c3af20e375eaf5341006584f5806",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 5155,
+      "receivedSHA256": "f3a2ab3af968304d3fb68808a0f12495ee66c3af20e375eaf5341006584f5806"
+    },
+    {
+      "path": "passport.js",
+      "bytes": 4436,
+      "sha256": "aef56e81203eb8f4f9f6fdb31bc5a30cb6f354ca19151a8bb66af895abf77798",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 4436,
+      "receivedSHA256": "aef56e81203eb8f4f9f6fdb31bc5a30cb6f354ca19151a8bb66af895abf77798"
+    },
+    {
+      "path": "evm.js",
+      "bytes": 949657,
+      "sha256": "c527250692c3c8053d018514d7ef2529dabb252897c1bf0ed0c5467c708cad11",
+      "exact": true,
+      "vercelToolbar": false,
+      "receivedBytes": 949657,
+      "receivedSHA256": "c527250692c3c8053d018514d7ef2529dabb252897c1bf0ed0c5467c708cad11"
+    }
+  ]
+}

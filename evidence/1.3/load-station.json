@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "realConnections": 0,
+  "previousScoreReads": 500,
+  "scoreGroupReads": 2,
+  "preventedEarlyClose": true,
+  "restored": {
+    "total": 500,
+    "active": 400,
+    "visual": 18,
+    "reads": [
+      "meta",
+      "scores",
+      "duoPasses"
+    ],
+    "waiting": 400,
+    "hats": 200,
+    "durationMs": 554,
+    "pases": 500,
+    "jugadoresCaza": 200,
+    "partidasCaza": 400,
+    "duplas": 100,
+    "sellos": 200,
+    "rutas": 100,
+    "recuperaciones": 1,
+    "jugadoresDupla": 200,
+    "duplasMoviles": 100,
+    "primerPase15s": 100,
+    "completos": 300,
+    "habilitadosBrisa": 300
+  }
+}

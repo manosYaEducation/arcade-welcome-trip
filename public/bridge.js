@@ -86,15 +86,25 @@
     }
     save('stationPointer',{code,born:until-TTL});
     const opened=Date.now();
-    const state={code,pending:new Map(),seen:new Map(),until,error:null};
+    const state={code,pending:new Map(),seen:new Map(),until,error:null,writing:new Set()};
+    // Al reabrir, dos lecturas privadas de la estación reemplazan una consulta por pase.
+    // Si falla una lectura, conservamos el puntero para poder reintentar en la misma sala.
+    const [scores,duos]=recovered?await Promise.all(['scores','duoPasses'].map(async group=>
+      (await R.get(at('rooms/'+code+'/'+group))).val()||{})):[{},{}];
     station=state;
     retain(client,code,state.until);
     const receive=snapshot=>{
       const id=snapshot.key;
       const {name,kind,outfit,pet,hat,lookCode=0,sent}=snapshot.val();
       if (state.seen.get(id)===sent) return;
+      const first=!state.seen.has(id),previous=state.pending.get(id);
       state.seen.set(id,sent);
-      state.pending.set(id,{id,name,kind,outfit,pet,hat,lookCode,replay:recovered&&sent<=opened});
+      const score=first?scores[id]:null,duo=first?duos[id]:null;
+      state.pending.set(id,{...previous,id,name,kind,outfit,pet,hat:hat||score?.best>=20||!!previous?.hat,
+        lookCode,replay:recovered&&sent<=opened,
+        ...(score?{best:score.best,plays:score.plays}:{}),
+        ...(duo?{duoPlays:duo.plays,duoBest:duo.best,duoLights:duo.beams,duoQuick:duo.quick}:{})});
+      if(first){delete scores[id];delete duos[id]}
     };
     const fail=()=>{state.error=expired()};
     const queue=at('rooms/'+code+'/joins');
@@ -107,10 +117,13 @@
   function listenScore(client,code) {
     if (passport && passport.code===code && !passport.error) return passport;
     if (passport) passport.stop();
-    const state={code,data:{best:0,plays:0},until:Date.now()+TTL};
-    state.stop=client.R.onValue(client.at('rooms/'+code+'/scores/'+client.user),snapshot=>{
-      state.data=snapshot.val()||{best:0,plays:0};
-    },()=>{state.error=expired()});
+    const state={code,data:{best:0,plays:0},duo:null,until:Date.now()+TTL};
+    const stop=['scores','duoPasses'].map(group=>client.R.onValue(client.at('rooms/'+code+'/'+group+'/'+client.user),
+      snapshot=>{
+        if(group==='scores')state.data=snapshot.val()||{best:0,plays:0};
+        else state.duo=snapshot.val();
+      },()=>{state.error=expired()}));
+    state.stop=()=>stop.splice(0).forEach(detach=>detach());
     passport=state;
     return state;
   }
@@ -139,9 +152,11 @@
       return {ok:true};
     }
     if (operation==='score') {
+      // Una sala eliminada cancela las escuchas. No reconstruirlas en cada sondeo.
+      if(passport?.code===code&&passport.error)throw passport.error;
       const state=listenScore(client,code);
       if (state.error || Date.now()>=state.until) throw expired();
-      return state.data;
+      return {...state.data,duo:state.duo};
     }
     if (!station || station.code!==code || station.error || Date.now()>=station.until) throw expired();
     if (operation==='poll') {
@@ -152,10 +167,12 @@
       return {players};
     }
     if (operation==='result' && station.seen.has(body.id)) {
-      const result=await R.runTransaction(at('rooms/'+code+'/scores/'+body.id),previous=>({
+      const task=R.runTransaction(at('rooms/'+code+'/scores/'+body.id),previous=>({
         best:Math.max(previous?.best||0,body.score),plays:(previous?.plays||0)+1
       }),{applyLocally:false});
-      return {ok:result.committed,...result.snapshot.val()};
+      station.writing.add(task);
+      try{const result=await task;return {ok:result.committed,...result.snapshot.val()}}
+      finally{station.writing.delete(task)}
     }
     throw Error('Acción no disponible');
   }
@@ -202,6 +219,9 @@
   }
   window.WTlive={
     connected:()=>current?.online===true && !current.paused,
+    stopPassport(code){
+      if(passport?.code===code){passport.stop();passport=null}
+    },
     async sendPost(code,{body,ig='',stall='',allowIG=false}) {
       const {R,at,user}=session();
       if (typeof body!=='string' || !body.trim() || body.length>120 || /[@\u0000-\u001F\u007F]/.test(body))
@@ -281,13 +301,30 @@
     touch:code=>presence(code,false),
     leave:code=>presence(code,true),
     collect:(code,sid)=>presence(code,false,checked(sid)),
-    async previousScore(id){
-      const {R,at}=session();
-      if(!station?.seen.has(id))return null;
-      return (await R.get(at('rooms/'+owner()+'/scores/'+id))).val();
+    async savePair(pair,result){
+      const {R,at,user}=session(),code=owner();
+      if(pair.length!==2||pair[0].id===pair[1].id||result.practice||result.online||!result.finished||
+        !pair.every(p=>p.remote&&!p.host&&p.id!==user&&station.seen.has(p.id)))throw Error('Se necesitan dos pases móviles.');
+      const early=Number(Number.isFinite(result.firstPassSeconds)&&result.firstPassSeconds>0&&result.firstPassSeconds<=15);
+      const patch={};
+      for(const p of pair)patch['duoPasses/'+p.id]={
+        plays:(p.duoPlays||0)+1,best:Math.max(p.duoBest||0,result.score),
+        beams:Math.max(p.duoLights||0,result.beams),quick:(p.duoQuick||0)+early
+      };
+      // Una sola escritura atómica. Si una versión quedó desactualizada, fallan ambos pases.
+      const task=R.update(at('rooms/'+code),patch);
+      station.writing.add(task);
+      try{
+        await task;
+        for(const p of pair){
+          const d=patch['duoPasses/'+p.id];
+          Object.assign(p,{duoPlays:d.plays,duoBest:d.best,duoLights:d.beams,duoQuick:d.quick});
+        }
+      }finally{station.writing.delete(task)}
     },
     async closeRoom() {
       const {R,at}=session(),code=owner(),closing=station;
+      if(closing.writing.size)throw Error('Espera a que se confirmen los puntajes antes de cerrar.');
       if(window.WTstory&&!WTstory.prepare())throw Error('Exporta el historial antes de cerrar.');
       await R.remove(at('rooms/'+code));
       if(load('stationPointer',null)?.code===code)save('stationPointer',null);

@@ -6,6 +6,18 @@ import {Interface,ZeroAddress} from 'ethers';
 const contract='0x'+'1'.repeat(40),owner='0x'+'2'.repeat(40);
 const wire=n=>'0x'+BigInt(n).toString(16).padStart(64,'0');
 const provider=(val,net='0xa869')=>async({method})=>method==='eth_chainId'?net:val;
+test('Una conexión que vuelve tarde no dispara una consulta de saldo después del plazo',async()=>{
+ let resume,networkSignal;
+ const calls=[];
+ const request=({method},{signal})=>{
+  networkSignal=signal;calls.push(method);
+  return new Promise(resolve=>{resume=resolve});
+ };
+ const r=await makeBrisaReader({contract,request,timeoutMs:12})(owner);
+ assert.equal(r.reason,'timeout');assert.equal(networkSignal.aborted,true);
+ resume('0xa869');await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,['eth_chainId']);
+});
 test('Solo balanceOf en la edición aprobada de Fuji y sin acceso a la feria',async()=>{
  const calls=[];
  const read=makeBrisaReader({contract,request:async arg=>{calls.push(arg);return provider(wire(1))(arg)}});

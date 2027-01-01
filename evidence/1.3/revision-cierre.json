@@ -1,0 +1,13 @@
+{
+  "format": "Welcome Trip v2",
+  "arithmetic": "ok",
+  "mode": "ensayo",
+  "closed": true,
+  "passes": 2,
+  "completed": 2,
+  "warnings": [
+    "Ensayo excluido de los resultados del piloto."
+  ],
+  "sha256": "dbd5b2f47f600fedaaa757d9840c0c30a6c59a1c9d401a3160065c24014892ee",
+  "scope": "Solo estructura, sumas y huella de este archivo. No comprueba autoría, identidad, canjes en Fuji ni retornos."
+}

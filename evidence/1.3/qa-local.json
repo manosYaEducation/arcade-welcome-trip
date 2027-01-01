@@ -1,0 +1,82 @@
+[
+  {
+    "label": "scripts/build.mjs",
+    "passed": true,
+    "ms": 4623
+  },
+  {
+    "label": "scripts/offline.mjs",
+    "passed": true,
+    "ms": 255
+  },
+  {
+    "label": "tests/*.test.mjs",
+    "passed": true,
+    "ms": 3074
+  },
+  {
+    "label": "tests/stress.mjs",
+    "passed": true,
+    "ms": 1935
+  },
+  {
+    "label": "tests/replay-stress.mjs",
+    "passed": true,
+    "ms": 1263
+  },
+  {
+    "label": "tests/qa-mural.cjs",
+    "passed": true,
+    "ms": 291
+  },
+  {
+    "label": "tests/qa-evm.cjs",
+    "passed": true,
+    "ms": 10573
+  },
+  {
+    "label": "tests/qa-editor.cjs",
+    "passed": true,
+    "ms": 21583
+  },
+  {
+    "label": "tests/simulator.cjs",
+    "passed": true,
+    "ms": 11060
+  },
+  {
+    "label": "tests/camera.cjs",
+    "passed": true,
+    "ms": 33262
+  },
+  {
+    "label": "tests/web.cjs",
+    "passed": true,
+    "ms": 32539
+  },
+  {
+    "label": "tests/prueba-proyector.cjs",
+    "passed": true,
+    "ms": 17324
+  },
+  {
+    "label": "tests/report.cjs",
+    "passed": true,
+    "ms": 5408
+  },
+  {
+    "label": "tests/fuji.cjs",
+    "passed": true,
+    "ms": 6528
+  },
+  {
+    "label": "tests/load-station.cjs",
+    "passed": true,
+    "ms": 4481
+  },
+  {
+    "label": "tests/lazy.cjs",
+    "passed": true,
+    "ms": 6314
+  }
+]

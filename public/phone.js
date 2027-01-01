@@ -7,6 +7,16 @@ if(trial.qr){
 const getRoom=()=> $('code').value.trim().toUpperCase(),setRoom=v=>$('code').value=(v||'').toUpperCase();
 const saved=load('me',hero()),editor=creator(saved),video=$('reader');
 let best=load('best',0),total=load('total',0),live='',jobs=null;
+const duoRecord=load('duoRecord',{best:0,beams:0,plays:0});
+const duoLine=document.createElement('p');duoLine.id='pairMark';duoLine.setAttribute('role','status');
+$('tip').before(duoLine);
+function duoStats(){
+  duoLine.hidden=!duoRecord.plays;
+  duoLine.textContent='Pásame la luz · '+rounds(duoRecord.plays)+' · Récord '+duoRecord.best+
+    (duoRecord.beams>=2?' · ¡Brisa disponible en tu pasaporte!':' · Enciendan dos veces el faro para ganar a Brisa.');
+  window.dispatchEvent(new Event('wt:duo'));
+}
+duoStats();
 function stats(){text('mark',total?'Récord '+best+' · '+rounds(total):'Sin partidas');if(best>=20)text('tip','★ Pin de estrella desbloqueado. Se equipa automáticamente. Tu pase queda guardado en este navegador.')}
 setRoom(new URLSearchParams(location.search).get('room'));stats();
 function stopScan(){if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;video.hidden=true;text('scan','Escanear QR')}
@@ -32,14 +42,31 @@ await new Promise(r=>setTimeout(r,300))}
 async function update(){
 const code=live;if(!code||document.hidden||window.pausedPass)return;
 try{
-let score=await api('score?code='+encodeURIComponent(code)+'&id='+saved.id);
+let score=await api('score?code='+encodeURIComponent(code));
 if(code!==live)return;if(!window.pausedPass)openAlbum(code);
+if(score.duo){
+  const stamp='duo-'+code,seen=load(stamp,0),d=score.duo;
+  if(d.plays>seen){
+    window.refreshPlay?.();duoRecord.plays+=d.plays-seen;
+    duoRecord.best=Math.max(duoRecord.best,d.best);duoRecord.beams=Math.max(duoRecord.beams,d.beams);
+    save('duoRecord',duoRecord);save(stamp,d.plays);duoStats();
+    text('message',d.beams>=2?'¡Lo lograron! Abre «Brisa y mis juegos» para ver tu pasaporte.':'¡Partida en dupla registrada!');
+    text('send','Pedir otro turno');
+  }
+}
 const key='visits-'+code,prev=load(key,0);
 if(score.plays>prev){
 window.refreshPlay?.();total+=score.plays-prev;best=Math.max(best,score.best);save(key,score.plays);save('total',total);save('best',best);
 stats();text('message','¡Partida registrada! Tu mejor puntaje en esta sala es '+score.best+'.');text('send','Pedir otro turno');
 if(best>=20){const p=load('me',saved);p.hat=true;save('me',p);const cur=editor();if(cur)avatar($('model'),{...cur,hat:true})}}
-}catch(e){if(e.message.includes('vencida')){clearInterval(jobs);live='';text('message','Sala cerrada. Escanea el nuevo QR.')}else{text('message','Reconectando con la plaza…')}}}
+}catch(e){
+  if(code!==live)return;
+  if(e.message.includes('vencida')){
+    clearInterval(jobs);live='';save('lastRoom','');window.closeAlbum?.(code);
+    text('message','Sala cerrada. Tu pasaporte sigue aquí. Escanea el nuevo QR para volver a jugar.');
+    text('send','Enviar a la pantalla');
+  }else text('message','Reconectando con la plaza…');
+}}
 $('send').onclick=async()=>{
 const player=editor();if(!player)return;stopScan();
 player.hat=best>=20;save('me',player);

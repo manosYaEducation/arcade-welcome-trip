@@ -27,7 +27,8 @@
             const p=players[seats[0]==='A'?0:1];recordRound(p,result.score);pick(p);
           }else if(game==='duo'){
             lights+=result.beams*5;save('lights',lights);
-            if(seats.length===2&&seats.every(k=>!players[k==='A'?0:1].host)){
+            const pair=seats.map(k=>players[k==='A'?0:1]);
+            if(seats.length===2&&pair.every(p=>!p.host)&&!result.online){
               window.wtPairs=(window.wtPairs||0)+1;window.WTstory?.sample();
             }
             for(const k of seats){
@@ -35,6 +36,16 @@
               const index=waiting.indexOf(p);if(index>=0)waiting.splice(index,1);
             }
             apply();
+            if(pair.length===2&&pair.every(p=>p.remote&&!p.host)&&!result.online&&window.WTlive){
+              return async()=>{
+                if(pair.some(p=>p.saving))throw Error('En proceso');
+                pair.forEach(p=>p.saving=true);
+                try{
+                  await WTlive.savePair(pair,result);
+                  window.WTstory?.sample();refreshRoster();
+                }finally{pair.forEach(p=>p.saving=false)}
+              };
+            }
           }
         },
         closed(){window.wtPlayers=[];if(waiting.length)pick(waiting[0]);refreshRoster()}
@@ -52,13 +63,15 @@
       };
     });
   }else{
-    const refresh=()=>{launch.textContent=best>=10?'Brisa y mis juegos':'Abrir Arcade · Jugar y ganar a Brisa'};
+    const eligible=()=>best>=10||duoRecord.beams>=2;
+    const refresh=()=>{launch.textContent=eligible()?'Brisa y mis juegos':'Abrir Arcade · Jugar y ganar a Brisa'};
     $('tip').before(launch);refresh();
     new MutationObserver(refresh).observe($('mark'),{childList:true});
+    window.addEventListener('wt:duo',refresh);
     launch.onclick=()=>{
       const player=editor();if(!player)return;
       stopScan();
-      arcade.open({phone:true,players:[{...player,trail:load('coast-trail',false)===true},hero(2)],best,tab:best>=10?'pase':'duo'});
+      arcade.open({phone:true,players:[{...player,trail:load('coast-trail',false)===true},hero(2)],best,duo:duoRecord,tab:eligible()?'pase':'duo'});
     };
   }
 })();

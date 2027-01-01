@@ -26,7 +26,7 @@ export function layout(embedded) {
   return [
   '<div class="wt-wrap">',
   '<div class="wt-head"><div class="wt-identity"><canvas width="78" height="64" id="wt-bird"></canvas><div><small>ALPHA ARCADE</small><b>Welcome Trip</b></div></div>',
-  '<div class="wt-actions"><span class="wt-tag">DEMO 1.2</span>',
+  '<div class="wt-actions"><span class="wt-tag">DEMO 1.3</span>',
   '<button id="wt-sound" class="wt-icon" aria-label="Activar sonido" aria-pressed="false">'+icon('mute')+'</button>',
   '<button id="wt-pass">'+icon('ticket')+'<span>Mi pasaporte</span><i hidden></i></button>',
   embedded?'<button class="wt-icon" id="wt-close" aria-label="Volver">'+icon('close')+'</button>':'',

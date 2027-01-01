@@ -38,6 +38,24 @@ Contribución = precio menos costo variable. Equilibrio = gasto fijo dividido po
 
 ## Capacidad y servicios
 
+### Escenario de la versión 1.3
+
+El [modelo reproducible](../scripts/capacity.mjs) construye en memoria una sala con identificadores ficticios de 28 caracteres, apodos de 11, dos puestos, dos sellos, un resultado de Cazaluces y un acumulado de dupla por pase. Con 500 pases el JSON compacto ocupa 182.431 bytes, de los que 63.502 corresponden a los dos grupos de resultados. Se excluyen mensajes, sesiones por enlaces, protocolos, descargas repetidas y metadatos del servicio. Este número describe un ejemplo serializado. Para definir presupuesto hay que medir el uso facturado del proyecto.
+
+Con una conexión de estación, una por teléfono y cuatro minutos por teléfono en línea, el [mismo modelo](../evidence/1.3/capacity.json) estima los siguientes máximos para 500 llegadas uniformes.
+
+| Tiempo de ingreso | Máximo simultáneo estimado | Comparación con las 100 conexiones de Spark |
+| --- | ---: | --- |
+| 4 horas | 10 | Bajo el límite |
+| 60 minutos | 35 | Bajo el límite |
+| 30 minutos | 68 | Margen de 32 conexiones |
+| 15 minutos | 135 | Supera el límite |
+| Al mismo tiempo | 501 | Supera el límite |
+
+En la feria real, los mensajes, conexiones desde otras pestañas, permanencias largas y ráfagas de invitados pueden cambiar estas cifras. Conviene partir con diez duplas escalonadas. Registrar el máximo de conexiones y de tiempo en fila antes de aumentar el aforo. La [documentación de límites](https://firebase.google.com/docs/database/usage/limits) distingue la concurrencia de la asistencia acumulada. El supuesto de cuatro minutos es un escenario, no el tiempo medido de cada visitante.
+
+### Sensibilidad con sesiones más largas
+
 - 500 visitantes durante cinco horas con diez minutos conectados equivalen a unas 17 conexiones de visitantes en promedio. Con un máximo supuesto de cuatro veces el promedio, una estación y diez duplas con su pase original todavía abierto, podrían coincidir 88 conexiones. Si se mantienen diez minutos y el flujo alcanza seis veces el promedio, serían 121. Son escenarios de dimensionamiento.
 - Con 4 kB por pase como supuesto, 500 pases ocupan 2 MB de registros básicos. La descarga y la autenticación son límites independientes. Un grupo de 500 jugando 45 segundos en una única estación de a dos requiere al menos 250 rondas. A 60 segundos por turno con cambio de dupla son 250 minutos y hay poco margen para filas. En cinco horas con una ocupación de 80 % caben 240 duplas o 480 personas. Añadir estaciones o juego remoto para la demanda alta.
 - [Firebase Spark](https://firebase.google.com/docs/database/usage/limits) permite 100 conexiones simultáneas por base. [Precios RTDB](https://firebase.google.com/pricing) muestra 1 GB almacenado y 10 GB mensuales de descarga en Spark. Blaze contempla inicialmente 1 GB almacenado y 360 MB al día de descarga al consultar el tarifario. Los excedentes de referencia son USD 5 por GB almacenado y USD 1 por GB descargado. [Facturación](https://firebase.google.com/docs/database/usage/billing) incluye costes de conexión y protocolo. No extrapolar los bytes de una partida como consumo total de Firebase.

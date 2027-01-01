@@ -11,9 +11,9 @@ function spawn(p,slot){
 const col=slot%6,row=Math.floor(slot/6),shift=(col%2)*25;
 return {p,slot,x:76+col*147+(row===1?70:row===2?56:0),y:[448+shift,366,526][row]+rnd(8)-4,ph:Math.random()*6.28,z:[1.05,.77,.87][row],birth:performance.now(),from:Math.random()<.5?-110:1060}
 }
-function enter(p,manual=true){
+function enter(p,manual=true,batch=false){
 p.last=Date.now();p.away=false;let old=known.get(p.id);
-if(old){Object.assign(old,p);p=old}
+if(old){Object.assign(old,p);p=old;if(p.best>=20)p.hat=true}
 else if(!p.host){if(!p.bot){known.set(p.id,p);served++}else {if(p.demo)served++}}
 let slot=crowd.findIndex(a=>a.p.id===p.id);
 if(slot<0){slot=crowd.length<18?crowd.length:arrival++%18;if(crowd[slot]?.p===selected)slot=arrival++%18}
@@ -24,7 +24,7 @@ if(p.remote&&!waiting.includes(p)&&p!==active)waiting.push(p);
 if(manual&&!playing&&!document.querySelector('dialog[open]'))pick(p.remote?waiting[0]:p);
 if(!playing&&p.remote&&$('stHero')&&!$('stHero').hidden)$('stClose').click();if(manual&&!playing)notify('¡Llegó '+p.name+'!  ✦');
 }
-apply();
+if(!batch)apply();
 }
 function drawn(t){
 scenery(ctx,scene,t);
@@ -146,9 +146,9 @@ async function poll(){try{
 let result=await api('poll?code='+room.code,null,room.secret);
 for(const p of result.players){
  const restore=p.replay&&!known.has(p.id);
- enter({...p,remote:true},!restore);window.readPresence?.(p.id);
- if(restore)WTstory.restore(p.id);
+ enter({...p,remote:true},!restore,true);window.readPresence?.(p.id,true);
 }
+if(result.players.length)window.refreshRoster?.();
 WTstory.sample();
 if(result.players.length&&playing)text('advice','En juego · '+waiting.filter(p=>p!==active).length+' esperando');
 if($('status').textContent==='RECONECTANDO')text('status','SALA ACTIVA')

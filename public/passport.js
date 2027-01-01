@@ -32,6 +32,12 @@ function away(user){
  const pause=()=>{if(!activeCode&&window.pausedPass)WTlive.offline()};
  if(user)WTlive.leave(previous).catch(()=>{}).finally(pause);else pause();
 }
+window.closeAlbum=code=>{
+ if(activeCode&&activeCode!==code)return;
+ activeCode='';closed.forEach(f=>f());closed=[];window.pausedPass=true;
+ stopScan();$('collectBox').hidden=true;
+ WTlive.stopPassport(code);WTlive.offline();
+};
 window.openAlbum=code=>{
  if(activeCode===code)return;
  closed.forEach(f=>f());activeCode=code;window.pausedPass=false;touch=sent=Date.now();hidden=0;

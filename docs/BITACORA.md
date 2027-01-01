@@ -1,6 +1,6 @@
 # Bitácora de la estación
 
-Abre la [estación de prueba](https://arcade-welcome-trip-rb94sbbca-alphadocere-gmailcoms-projects.vercel.app/) en el computador. Usa un solo operador y una pestaña de estación por perfil de navegador. Para el público, abre el proyector desde el panel.
+Abre la [estación](https://arcade-welcome-trip-fv0hn060c-alphadocere-gmailcoms-projects.vercel.app/) en el computador para una jornada. Para pruebas, usa la [sala de ensayo](https://arcade-welcome-trip-fv0hn060c-alphadocere-gmailcoms-projects.vercel.app/?prueba=qr) y apodos ficticios. Usa un solo operador y una pestaña de estación por perfil de navegador. Para el público, abre el proyector desde el panel.
 
 1. En **Administrar → Resumen** revisa los ingresos y las últimas franjas de actividad. Elige la jornada actual o uno de los diez cierres guardados.
 2. En **Visitantes** revisa los pases activos e inactivos. Los apodos pertenecen a la sala y quedan fuera del JSON.
@@ -17,6 +17,22 @@ El ensayo local con `?prueba=1` utiliza pases ficticios y memoria volátil. El e
 ## Seguridad y verificación
 
 El PIN es una barrera local que se pierde al recargar. La autorización de administración en la base de datos depende de la sesión Firebase propietaria. El JSON no contiene nombres, identificadores de usuario, fotos, contenido del chat, redes sociales, permisos ni códigos de sala. Se puede editar, por lo que no constituye un certificado. Para una constancia verificable futura, validar los totales en un servidor, firmar el cierre y publicar únicamente la huella del informe con la versión de su formato. Evitar publicar recorridos o identificadores personales en Avalanche.
+
+## Cierre versión 2
+
+La bitácora v2 es el formato que genera la aplicación 1.3. El modo `ensayo` queda excluido del piloto. Los informes anteriores conservan su versión. Una jornada reanudada desde la versión anterior lleva la marca `parcial`. La recuperación y el cierre usan la misma sesión propietaria. En modo QR de ensayo la recarga conserva el puntero solo dentro de esa pestaña.
+
+| Campo | Interpretación |
+| --- | --- |
+| `completos` | Pases móviles distintos de esta sala que terminaron Cazaluces o una dupla sincronizada. Repetir un juego o probar ambos cuenta una sola vez por pase. |
+| `jugadoresDupla` | Pases con al menos una ronda sincronizada de dos celulares. |
+| `duplasMoviles` | Rondas sincronizadas con dos pases móviles distintos. Cada ronda cuenta una vez. |
+| `primerPase15s` | Rondas móviles donde la primera luz pasó de mano en los primeros 15 segundos de juego activo. Puede incluir duplas repetidas. La ayuda presencial solo puede observarla el equipo de terreno. |
+| `habilitadosBrisa` | Pases con 10 luces en Cazaluces o dos encendidos en una ronda en dupla. Mide el desbloqueo del juego, no una entrega en Fuji. |
+
+Los totales se calculan una vez por sala. No sumes jornadas para afirmar personas únicas. La estación solo puede contar actividad que observa. Si Cazaluces informa un error de sincronización, anota la incidencia y aparta el cierre para revisión. Los datos locales pueden conservar ese resultado aunque no haya llegado al celular.
+
+Para comprobar un cierre descargado, usa `node scripts/check-history.mjs cierre.json`. El comando trabaja sin red. Revisa el formato, fechas, contadores y sumas por minuto. Devuelve una huella SHA-256 del archivo exacto y advertencias por ensayo, avance o cierre parcial. Para contrastar con una copia previa, agrega la huella que hayas guardado por separado como último argumento. El informe no permite reabrir la sala ni publica datos en una cadena. La recuperación de una sesión abierta depende del navegador y de Firebase.
 
 ## Comprobación
 

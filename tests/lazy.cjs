@@ -1,0 +1,31 @@
+const {lab,errors}=require('./support.cjs');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const target=process.env.WT_DEMO_URL;
+if(target&&!/^https:\/\/arcade-welcome-trip-[a-z0-9]+-alphadocere-gmailcoms-projects\.vercel\.app$/.test(target))throw Error('Solo Preview');
+lab(async({base,browser})=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ const issues=errors(page),requests=[];
+ page.setDefaultTimeout(25000);
+ page.on('request',req=>requests.push(new URL(req.url()).pathname));
+ await page.goto((target||base)+'/arcade.html');
+ const count=()=>requests.filter(u=>u==='/evm.js').length;
+ await page.click('#wt-pass');
+ await page.waitForFunction(()=>document.getElementById('wt-proof')?.textContent.includes('Abre este detalle'));
+ assert.equal(count(),0);
+ await page.click('#wt-game-vuelo');
+ assert.match(await page.textContent('#wt-kind'),/Rotor/);
+ await page.click('#wt-keys');await page.waitForSelector('#wt-pads');await page.click('#wt-exit');
+ assert.equal(count(),0);
+ assert.ok(!requests.some(url=>url.includes('/vision/')||url.includes('/ensayo.json')));
+ const bodySizes=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((a,r)=>a+r.encodedBodySize,0));
+ await page.click('#wt-pass');
+ await page.click('#wt-panel details summary');
+ await page.waitForFunction(()=>document.getElementById('wt-proof')?.textContent.includes('balanceOf = 0'));
+ assert.equal(count(),1);assert.deepEqual(issues,[]);
+ const fileSize=fs.statSync('public/evm.js').size;
+ const result={scope:target?'preview':'local',visitorEvmRequests:0,explicitCheckRequests:1,deferredUncompressedBytes:fileSize,
+  guestResourcesEncodedBytes:bodySizes,downloadsForCamera:requests.filter(url=>url.includes('/vision/')).length};
+ fs.writeFileSync('artifacts/lazy-'+result.scope+'.json',JSON.stringify(result,null,2)+'\n');
+ console.log(JSON.stringify(result));
+}).catch(e=>{console.error(e.stack.slice(0,550));process.exitCode=1});

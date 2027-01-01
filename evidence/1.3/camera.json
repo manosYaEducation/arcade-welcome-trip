@@ -1,0 +1,12 @@
+{
+  "cases": [
+    "denied",
+    "late",
+    "synthetic",
+    "model",
+    "offline"
+  ],
+  "hardwareUsed": false,
+  "media": "Video generado en un lienzo, gestos con coordenadas sintéticas. Carga del modelo real comprobada sin manos.",
+  "errors": []
+}

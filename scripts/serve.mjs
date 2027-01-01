@@ -2,7 +2,9 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {POST as replay} from '../api/replay.mjs';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.bin':'application/octet-stream','.txt':'text/plain'};
+types['.json']='application/json';
 export async function serve(port=0) {
   const root=path.resolve('public');
   const headers=JSON.parse(await fs.readFile('vercel.json','utf8')).headers;
@@ -11,6 +13,11 @@ export async function serve(port=0) {
   const server=http.createServer(async(req,res)=>{
     try{
       const url=new URL(req.url,'http://127.0.0.1');
+      if(url.pathname==='/api/replay'){
+        if(req.method!=='POST')return res.writeHead(405,{Allow:'POST'}).end();
+        const out=await replay(new Request(url,{method:'POST',headers:req.headers,body:req,duplex:'half'}));
+        return res.writeHead(out.status,Object.fromEntries(out.headers)).end(Buffer.from(await out.arrayBuffer()));
+      }
       const file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
       const mime=types[path.extname(file)];
       if(url.pathname==='/favicon.ico')return res.writeHead(204).end();

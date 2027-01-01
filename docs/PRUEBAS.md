@@ -1,5 +1,21 @@
 # Pruebas y criterios de aceptación
 
+## Corte de la versión 1.3
+
+El [informe de la versión](VERSION-1.3.md) separa el recálculo local, la ejecución contra el servidor, los ensayos con permisos y las lecturas del nodo público. Las pruebas con red se ejecutan aparte de los 16 pasos locales. La evidencia de la 1.2 sigue en su ubicación histórica.
+
+| Comando | Alcance |
+| --- | --- |
+| `node tests/replay-stress.mjs` | 2.048 rondas de botones a ocho frecuencias nominales entre 15 y 165 FPS. El lector compara los resultados y prueba una discrepancia de un punto por ronda. |
+| `node tests/load-station.cjs` | 500 pases simulados, con SDK ficticio. Comprueba la recuperación por lote, el regreso de un pase y el bloqueo del cierre durante el guardado. |
+| `node tests/lazy.cjs` | La EVM se carga al consultar el saldo de un pase vacío. Abrir el pasaporte o volar con Rotor no la descarga. |
+| `node tests/fuji.cjs` | Respuestas RPC sintéticas, red equivocada, archivo inválido y reintento. Con `WT_LIVE_FUJI=1` realiza la consulta pública real desde el navegador. |
+| `node scripts/fuji.mjs` | Compila en memoria, consulta Fuji y escribe el JSON con la huella del binario de ensayo. Nunca envía transacciones. |
+| `node tests/duo-station.cjs` | Requiere `WT_FIREBASE_TEST=arcade-welcome-trip-v2`. Usa tres contextos, una ronda de 45 s con teclado automatizado, canje local y carga de historial tras la recarga y el cierre. |
+| `node tests/scan-qr.cjs` | Decodifica los píxeles de cinco QR con jsQR y abre el destino leído desde una captura. Requiere el proyecto de prueba y la URL de Preview. |
+| `node tests/preview.mjs` | Usa `WT_DEMO_URL` con el origen de la Preview, sin barra final. Compara 18 recursos y separa HTML con la barra de Vercel y saltos de línea normalizados por Git. Para estos últimos exige la huella de la publicación original. |
+| `node scripts/capacity.mjs` | Calcula el tamaño de una sala ficticia y picos teóricos de conexiones para seis ventanas de llegada. No usa la red. |
+
 ## Corte de la versión 1.2
 
 - El [ensayo local](../evidence/qa-local.json) completó 12 de 12 etapas, incluidas 36 pruebas de Node, 12.288 escenarios deterministas, 18.750 configuraciones del editor, 11.400 comprobaciones locales del mural y 1.539 llamadas a la máquina virtual. Las 641 reversiones esperadas forman parte de esas llamadas.
@@ -39,7 +55,7 @@ node tests/online.cjs
 Remove-Item Env:WT_EXIT
 ```
 
-La prueba Firebase crea recursos de ensayo aleatorios y tres identidades anónimas. Al finalizar, los elimina. Verifica 54 casos, 26 de la dupla y 28 de la invitación de vuelo. La prueba de vuelo comprueba tres navegadores, autorización explícita, rechazo del cupo adicional, cierre del enlace, una ronda y saldo final de ambos dispositivos. La prueba en línea simula una persona con teclado y otra con pantalla táctil. Comprueba que una tercera no pueda entrar, compara los puntajes finales y prueba el canje por separado. La variante `WT_EXIT` retira a J2 y comprueba que J1 siga en práctica.
+La prueba Firebase crea recursos de ensayo aleatorios y tres identidades anónimas. Al finalizar, los elimina. Verifica 86 decisiones de acceso. Incluye los 54 casos de la versión anterior y 32 casos de sala con resultados de dos pases. La prueba de vuelo comprueba tres navegadores, autorización explícita, rechazo del cupo adicional, cierre del enlace, una ronda y saldo final de ambos dispositivos. La prueba en línea simula una persona con teclado y otra con pantalla táctil. Comprueba que una tercera no pueda entrar, compara los puntajes finales y prueba el canje por separado. La variante `WT_EXIT` retira a J2 y comprueba que J1 siga en práctica.
 
 La versión 1.2 añade `tests/reader.test.mjs` y `tests/reader-evm.test.mjs`. Se prueban respuestas simuladas y una conexión al bytecode local. La red de prueba se identifica de manera sintética. La prueba `tests/report.cjs` compara el CSV de la estación con seis pases simulados, cinco activos y dos rutas completas. No contiene nombres. Ver [evidencia](../evidence).
 
@@ -47,7 +63,7 @@ Para repetir en una Preview autorizada del laboratorio, define `WT_DEMO_URL` con
 
 ## Cómo interpretar los resultados
 
-La calculadora es independiente de los doce pasos de la aplicación. Para comprobarla ejecuta `node scripts/calculadora.mjs` y `node tests/calculadora.cjs`. Se revisan cinco anchos entre 320 y 1.440 píxeles, los tres escenarios, costos, validaciones y la ausencia de solicitudes externas.
+La calculadora es independiente de la batería de la aplicación. Para comprobarla ejecuta `node scripts/calculadora.mjs` y `node tests/calculadora.cjs`. Se revisan cinco anchos entre 320 y 1.440 píxeles, los tres escenarios, costos, validaciones y la ausencia de solicitudes externas.
 
 - Los escenarios de lógica, combinaciones de diseño, llamadas al contrato y pruebas de acceso son unidades distintas. No se deben sumar para declarar personas, tracción o concurrencia.
 - La prueba de red usa dos contextos de navegador separados en un mismo equipo. No comprueba dos operadores móviles, calidad de una cámara física, diversidad de iluminación ni asistencia a una feria.

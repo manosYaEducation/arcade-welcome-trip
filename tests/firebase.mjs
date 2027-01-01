@@ -6,7 +6,8 @@ import {freshDuo} from '../src/duo/game.js';
 const cfg=JSON.parse(fs.readFileSync('public/config.js','utf8').split('=')[1].trim().replace(/;$/,''));
 if(process.env.WT_FIREBASE_TEST!=='arcade-welcome-trip-v2'||cfg.projectId!==process.env.WT_FIREBASE_TEST||
   cfg.databaseURL!=='https://arcade-welcome-trip-v2-default-rtdb.firebaseio.com')throw Error('Se requiere seleccionar el Firebase de ensayo de Welcome Trip.');
-const key=makeKey(),users=[],t={'.sv':'timestamp'},rows=[];
+const users=[],t={'.sv':'timestamp'},rows=[];
+let key=makeKey();
 async function sign(op,token){
   const req=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+op+'?key='+cfg.apiKey,
     {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(token?{idToken:token}:{returnSecureToken:true}),signal:AbortSignal.timeout(14000)});
@@ -82,6 +83,45 @@ try{
   await check('Invitado no elimina el vuelo',1,'','DELETE',undefined,false);
   await check('Cierre de vuelo',0,'','DELETE',undefined,true);created=false;
   await check('Enlace de vuelo cerrado',2,'guest','PUT',{uid:c,code:3400},false);
+  group='rooms';
+  key=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
+  const visitor={name:'Faro',kind:1,outfit:0,pet:1,hat:false,sent:t};
+  const record={plays:1,best:160,beams:2,quick:1},next={...record,plays:2};
+  await check('Sala privada de prueba',0,'meta','PUT',{owner:a,born:t},true);created=true;
+  await check('Sin acreditación no hay resultado',0,'duoPasses/'+b,'PUT',record,false);
+  await check('Alta de pase A',1,'joins/'+b,'PUT',visitor,true);
+  await check('Alta de pase B',2,'joins/'+c,'PUT',visitor,true);
+  await check('Sin lectura pública',null,'duoPasses','GET',undefined,false);
+  await check('Lista de duplas reservada',1,'duoPasses','GET',undefined,false);
+  await check('Lista de Cazaluces reservada',2,'scores','GET',undefined,false);
+  await check('Solo la estación escribe duplas',1,'duoPasses/'+b,'PUT',record,false);
+  await check('No se acepta otro campo',0,'duoPasses/'+b,'PUT',{...record,extra:true},false);
+  await check('Sin salto de rondas',0,'duoPasses/'+b,'PUT',next,false);
+  await check('Sin medios encendidos',0,'duoPasses/'+b,'PUT',{...record,beams:1.5},false);
+  await check('Sin encendidos inconsistentes',0,'duoPasses/'+b,'PUT',{...record,best:1},false);
+  await check('Sin primer pase imposible',0,'duoPasses/'+b,'PUT',{...record,quick:2},false);
+  const both=(one,two)=>({['duoPasses/'+b]:one,['duoPasses/'+c]:two});
+  await check('Ningún cambio parcial cuando un pase falla',0,'','PATCH',both(record,next),false);
+  assert.equal(await check('Primer pase intacto',1,'duoPasses/'+b,'GET',undefined,true),null);
+  await check('Partida de dupla atómica',0,'','PATCH',both(record,record),true);
+  assert.deepEqual(await check('A recupera su propio resultado',1,'duoPasses/'+b,'GET',undefined,true),record);
+  assert.deepEqual(await check('B recupera su propio resultado',2,'duoPasses/'+c,'GET',undefined,true),record);
+  await check('No se lee el pase de la otra persona',1,'duoPasses/'+c,'GET',undefined,false);
+  await check('No editar resultado ajeno',2,'duoPasses/'+b,'PUT',next,false);
+  await check('No duplicar partida',0,'','PATCH',both(record,record),false);
+  await check('No alterar récord sin nueva partida',0,'duoPasses/'+b+'/best','PUT',240,false);
+  await check('No restar progreso',0,'duoPasses/'+b,'PUT',{...next,beams:1},false);
+  await check('No borrar logro individual',0,'duoPasses/'+c,'DELETE',undefined,false);
+  await check('Segunda ronda con conservación de récord',0,'','PATCH',both(next,next),true);
+  const recovered=await check('Recuperación privada por lote',0,'duoPasses','GET',undefined,true);
+  assert.equal(Object.keys(recovered).length,2);assert.equal(recovered[b].plays,2);
+  await check('Agregar una partida de Cazaluces',0,'scores/'+b,'PUT',{plays:1,best:10},true);
+  const other=await check('Recuperar Cazaluces por lote',0,'scores','GET',undefined,true);
+  assert.equal(other[b].best,10);
+  await check('No leer todo el árbol de la sala',0,'','GET',undefined,false);
+  await check('Cierre de sala de prueba',0,'','DELETE',undefined,true);created=false;
+  await check('Cierre revoca acceso propio',1,'duoPasses/'+b,'GET',undefined,false);
+  await check('Cierre revoca lectura de estación',0,'scores','GET',undefined,false);
 }finally{
   if(created)await check('Limpieza de ensayo',0,'','DELETE',undefined,true);
   await Promise.all(users.map(u=>sign('delete',u.idToken)));

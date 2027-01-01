@@ -1,0 +1,16 @@
+{
+  "seed": 715142,
+  "counts": {
+    "duo": 4096,
+    "vuelo": 2048,
+    "camara": 2048,
+    "pasaporte": 4096
+  },
+  "total": 12288,
+  "diag": {
+    "encendidos": 15795,
+    "cooperativas": 2048,
+    "verificacionesDeTramas": 45073
+  },
+  "scope": "Simulaciones deterministas sin red. No son personas ni una prueba de concurrencia."
+}

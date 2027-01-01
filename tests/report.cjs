@@ -31,12 +31,18 @@ lab(async({browser,base})=>{
   return JSON.parse(json);
  };
  const snapshot=await history();
- assert.deepEqual(snapshot.totales,{pases:6,jugadoresCaza:6,partidasCaza:7,duplas:0,sellos:5,rutas:2,recuperaciones:0});
+ assert.equal(snapshot.version,2);assert.equal(snapshot.modo,'ensayo');
+ assert.deepEqual(snapshot.totales,{pases:6,jugadoresCaza:6,partidasCaza:7,duplas:0,sellos:5,rutas:2,recuperaciones:0,
+   jugadoresDupla:0,duplasMoviles:0,primerPase15s:0,completos:6,habilitadosBrisa:3});
  for(const [key,sum] of Object.entries(snapshot.totales))assert.equal(snapshot.minutos.reduce((n,r)=>n+r[key],0),sum);
  await page.evaluate(()=>{WTstory.seal();WTstory.seal();WTstory.render()});
  assert.equal(await page.locator('#storyArchive option').count(),2);
  await page.selectOption('#storyArchive','0');
  assert.ok((await history()).fin);
+ await click('tabTest');page.once('dialog',d=>d.accept());await click('testReset');await click('tabHome');
+ const afterReset=await history();
+ assert.equal(afterReset.fin,null);assert.equal(afterReset.minutos.length,0);
+ assert.ok(Object.values(afterReset.totales).every(n=>n===0));
  assert.deepEqual(log,[]);
  fs.writeFileSync('artifacts/admin-report.json',JSON.stringify({passes:6,active:5,totalStamps:5,first:3,route:2,routePercent:33,personalMarkers:false},null,2));
  console.log('Reporte de feria comprobado, sin apodos ni perfiles sociales.');

@@ -50,7 +50,7 @@ lab(async({base,browser})=>{
     page.on('request',req=>{
       if(!req.url().startsWith(target)&&/^https?:/.test(req.url()))external.push(new URL(req.url()).hostname);
     });
-    const where=offline?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.2.html')).href:target+'/arcade.html';
+    const where=offline?pathToFileURL(path.resolve('artifacts/Welcome-Trip-1.3.html')).href:target+'/arcade.html';
     await page.goto(where);
     await tick(page,740);
     assert.equal(await page.locator('#wt-invite').count(),offline?0:1);
@@ -73,6 +73,17 @@ lab(async({base,browser})=>{
     await page.evaluate(()=>window.autoplay());
     await page.waitForSelector('#wt-claimGo');
     assert.match(await txt(page,'panel'),/reclamar a Brisa/);
+    if(!offline){
+      await page.click('#wt-compare summary');
+      const post=page.waitForRequest(req=>req.url().endsWith('/api/replay'));
+      await click(page,'replay');
+      const request=await post;
+      assert.match(request.postData(),/^\{"version":1,"buttons":"[0-3]{2700}"\}$/);
+      assert.equal(request.headers().referer??'','');
+      assert.equal(request.headers().cookie??'','');
+      await waitText(page,'compareNote','Coinciden');
+      await snap(page,format+'-recalculada');
+    }else assert.equal(await page.locator('#wt-replay').count(),0);
     await click(page,'claimGo');
     await page.waitForSelector('#wt-claim:enabled');await snap(page,format+'-earned');
     await page.evaluate(()=>{const b=document.querySelector('#wt-claim');b.click();b.click()});
@@ -92,6 +103,7 @@ lab(async({base,browser})=>{
     await page.reload();await tick(page,160);await click(page,'game-vuelo');await waitText(page,'kind','Brisa');
     await click(page,'pass');assert.match(await txt(page,'panel'),/Vuelos con Brisa1/);
     page.once('dialog',d=>d.accept());await click(page,'reset');
+    await page.click('#wt-panel details summary');
     await waitText(page,'proof','balanceOf = 0');
     await click(page,'game-duo');await click(page,'practice');
     await page.evaluate(()=>{
@@ -113,7 +125,7 @@ lab(async({base,browser})=>{
     await page.waitForSelector('#wt-alert:not([hidden])');
     assert.match(await txt(page,'alert'),/inactividad/);
     assert.deepEqual(external,[]);assert.deepEqual(logs,[]);
-    summary.push({format,duo:true,flight:true,caza:true,practice:true,issuedOnce:true,secondPassEmpty:true,closed:true,restored:true,reset:true,idle:true});
+    summary.push({format,duo:true,flight:true,caza:true,practice:true,issuedOnce:true,secondPassEmpty:true,closed:true,restored:true,reset:true,idle:true,serverCompared:!offline});
     console.log(format,'· partidas, canje, cierre, consulta, práctica, persistencia y salida OK');
     await page.close();
   }

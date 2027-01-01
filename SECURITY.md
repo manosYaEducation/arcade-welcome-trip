@@ -1,6 +1,6 @@
 # Reglas internas de seguridad y privacidad
 
-Aplican a la versión 1.2 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
+Aplican a la versión 1.3 de demostración, la plaza de ensayo y las pruebas. La demo se puede mostrar sin billetera. La conexión por enlace necesita internet. No se manejan fondos, premios canjeables por dinero ni ventas.
 
 ## Acceso mínimo por función
 
@@ -12,6 +12,16 @@ Aplican a la versión 1.2 de demostración, la plaza de ensayo y las pruebas. La
 | Invitación de dupla | El primer invitado que confirma la entrada recibe el asiento B. El anfitrión controla A. | Enlace de un uso con 128 bits al azar. Ingreso por cinco minutos. Sesión hasta quince minutos, con máximo veinte rondas en la interfaz. |
 | Ronda en línea | Cada participante escribe su control. Solo el anfitrión confirma la fase y el puntaje. | El rol B no puede modificar la puntuación ni ocupar el asiento A. Si el anfitrión sale, termina la sala. |
 | Contrato local | Solo el emisor ficticio puede entregar una unidad de la edición 1 a cada cuenta de prueba. | Entregas repetidas, transferencias y aprobaciones se rechazan. El saldo local no acredita propiedad real. |
+| Dupla con dos celulares | La estación escribe los dos acumulados en una operación. Cada visitante lee su propio resultado. | Las reglas validan pertenencia, rangos y un aumento de una ronda. Una estación modificada aún puede inventar resultados. |
+| Recálculo de botones | La pareja decide si comparte el estado de los dos botones durante 45 segundos. La función vuelve a ejecutar el motor. | El cálculo es público y repetible. No puede autorizar entregas, identificar a la dupla o demostrar que jugó sin ayuda. |
+| Prueba en Fuji | La página de prueba consulta un nodo público tras una acción del visitante. Solo utiliza bytecode del ensayo, cuentas ficticias y un bloque consultado. | No pide firma, claves ni conexión a una billetera. La respuesta depende del nodo. No hay transacción, saldo permanente ni acreditación del piloto. |
+
+### Límites del laboratorio 1.3
+
+- El cálculo opcional recibe una versión y una secuencia de 2.700 estados de botones. Rechaza otros campos, incluidos nombres, puntajes, sala y cuentas. No escribe en Firebase, no emite registros desde el código y no usa datos de cámara. El alojamiento y el nodo público pueden procesar metadatos de conexión. La IP no se anonimiza por omitir cookies.
+- El modo invitado y el canje local funcionan sin el recálculo. Para hacer una entrega real se necesita autenticar al emisor y al titular, emitir un desafío único por ronda, limitar intentos en servidor y consumir su derecho una sola vez. Repetir un cálculo correcto o modificar el almacenamiento local jamás debe otorgar un activo.
+- Al cerrar, la estación borra la sala y guarda hasta diez cierres agregados en su navegador. Si aún se está escribiendo un resultado, se detiene el cierre. El archivo exportado es editable. Una huella tomada aparte permite comparar dos copias. Tampoco prueba quién produjo los datos.
+- El lector del segundo juego limita el plazo de la consulta y admite un proveedor que reciba `{signal}` en su segundo parámetro. Si la red responde tarde, no se inicia la lectura del saldo. Un proveedor que ignore la señal puede seguir procesando una solicitud ya enviada.
 
 ### Reglas operativas
 

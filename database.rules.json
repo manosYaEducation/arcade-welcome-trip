@@ -173,7 +173,21 @@
             "$other": { ".validate": false }
           }
         },
+        "duoPasses": {
+          ".read": "auth != null && root.child('rooms').child($code).child('meta/owner').val() === auth.uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('joins').child($uid).exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
+            ".write": "auth != null && auth.uid === root.child('rooms').child($code).child('meta/owner').val() && auth.uid !== $uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now && root.child('rooms').child($code).child('joins').child($uid).exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['plays','best','beams','quick']) && ((!data.exists() && newData.child('plays').val() === 1) || (data.exists() && newData.child('plays').val() === data.child('plays').val() + 1)) && newData.child('quick').val() <= newData.child('plays').val() && newData.child('best').val() >= newData.child('beams').val() * 60",
+            "plays": { ".validate": "newData.isNumber() && newData.val() <= 960" },
+            "best": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 5000 && (!data.exists() || newData.val() >= data.val())" },
+            "beams": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 24 && (!data.exists() || newData.val() >= data.val())" },
+            "quick": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && (!data.exists() || (newData.val() >= data.val() && newData.val() <= data.val() + 1))" },
+            "$other": { ".validate": false }
+          }
+        },
         "scores": {
+          ".read": "auth != null && root.child('rooms').child($code).child('meta/owner').val() === auth.uid && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
           "$uid": {
             ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('meta/owner').val()) && root.child('rooms').child($code).child('meta/born').exists() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now",
             ".write": "auth != null && auth.uid === root.child('rooms').child($code).child('meta/owner').val() && root.child('rooms').child($code).child('meta/born').val() + 43200000 > now && root.child('rooms').child($code).child('joins').child($uid).exists() && newData.exists()",

@@ -4,7 +4,7 @@ export const clamp=(n,min=0,max=1)=>Number.isFinite(n)?Math.max(min,Math.min(n,m
 
 export function freshDuo() {
   return {heights:[0,0],x:0,speed:0,phase:'relay',from:0,
-    passes:0,beams:0,score:0,remaining:DURATION,elapsed:0,lock:0,
+    passes:0,beams:0,score:0,remaining:DURATION,elapsed:0,lock:0,firstPassSeconds:null,
     charge:0,burst:0,launch:0,tip:0,finished:false,combo:0,since:0,record:0};
 }
 
@@ -42,6 +42,7 @@ export function stepDuo(s, inputs, seconds, emit=()=>{}) {
       if(s.x!==next)s.speed=0;
       if (active && (s.from? s.x<=.02 : s.x>=.98) && Math.max(a,b)>.64 && Math.min(a,b)<.43) {
         s.from=1-s.from;s.x=s.from;s.speed=0;s.passes++;
+        if(s.passes===1)s.firstPassSeconds=s.elapsed;
         s.combo=s.since<3.7?s.combo+1:1;s.record=Math.max(s.record,s.combo);
         s.score+=10+Math.min(5,s.combo-1)*2;
         s.since=0;s.lock=.28;s.burst=.45;

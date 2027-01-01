@@ -77,7 +77,8 @@ if(!local&&(!/^arcade-welcome-trip-(lab|[a-z0-9]+-alphadocere-gmailcoms-projects
    await cell.click('#wt-close');
    await desk.evaluate(()=>WTstory.sample());
    const totals=await desk.evaluate(()=>load('storyNow',{}).totales);
-   assert.deepEqual(totals,{pases:1,jugadoresCaza:1,partidasCaza:1,duplas:0,sellos:2,rutas:1,recuperaciones:1});
+   assert.deepEqual(totals,{pases:1,jugadoresCaza:1,partidasCaza:1,duplas:0,sellos:2,rutas:1,recuperaciones:1,
+      jugadoresDupla:0,duplasMoviles:0,primerPase15s:0,completos:1,habilitadosBrisa:1});
    await desk.evaluate(()=>WTlive.closeRoom());created=false;
    const closed=await desk.evaluate(()=>({count:load('storyClosed',[]).length,pointer:load('stationPointer',null),total:load('storyClosed',[])[0].totales}));
    assert.equal(closed.pointer,null);assert.equal(closed.count,1);assert.deepEqual(closed.total,totals);

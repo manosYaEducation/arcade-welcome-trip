@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e20">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.avax-test.network; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' data:">
+<title>Brisa en Fuji · Welcome Trip</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fuji.css">
+<script defer src="art.js"></script>
+<script defer src="js/fuji.js"></script>
+</head>
+<body>
+<header>
+  <a href="arcade.html" class="brand"><canvas id="bird" width="80" height="62" aria-hidden="true"></canvas><span><small>ALPHA ARCADE</small>Welcome Trip</span></a>
+  <nav aria-label="Idioma / Language"><button id="es" lang="es-CL">ES</button><button id="en" lang="en">EN</button></nav>
+</header>
+<main>
+  <section class="story">
+    <small class="eyebrow">AVALANCHE <span>✦</span> FUJI C-CHAIN</small>
+    <h1 data-text="title"></h1>
+    <p data-text="intro"></p>
+    <button id="check" class="primary"></button>
+    <p id="feedback" role="status" aria-live="polite"></p>
+  </section>
+  <section class="game">
+    <div class="gamebar"><strong id="name"></strong><small>30 s</small></div>
+    <div class="sky"><canvas id="board" width="960" height="540" tabindex="0"></canvas></div>
+    <div class="controls">
+      <div id="picks" hidden>
+        <button id="A" aria-pressed="false"></button><button id="B" aria-pressed="false"></button>
+      </div>
+      <button id="play"></button>
+      <div id="pads" hidden>
+        <button id="up" data-text="up"></button><button id="down" data-text="down"></button>
+        <button id="stop" data-text="exit"></button>
+      </div>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+  <section id="report" hidden>
+    <div class="strip"><small id="block"></small><button id="download" data-text="download"></button></div>
+    <div class="summary">
+      <div><small data-text="passA"></small><b id="aValue"></b></div>
+      <div><small data-text="passB"></small><b id="bValue"></b></div>
+      <div><small data-text="duplicate"></small><b data-text="rejected"></b></div>
+      <div><small data-text="issuer"></small><b data-text="rejected"></b></div>
+    </div>
+  </section>
+  <details>
+    <summary data-text="how"></summary>
+    <p data-text="example"></p><p data-text="technical"></p>
+    <p data-text="scope"></p>
+    <a href="js/contratos.txt" target="_blank" rel="noopener" data-text="source"></a>
+  </details>
+</main>
+<footer><span data-text="label"></span><a href="arcade.html" data-text="back"></a></footer>
+<noscript>Activa JavaScript para probar el juego. Enable JavaScript to try this game.</noscript>
+</body></html>

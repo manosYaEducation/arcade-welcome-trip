@@ -1,0 +1,16 @@
+{
+  "kind": "eth_call",
+  "endpoint": "https://api.avax-test.network/ext/bc/C/rpc",
+  "environment": "Fuji C-Chain",
+  "persistent": false,
+  "transactions": 0,
+  "testBytecodeSHA256": "937ccbd6d7e80052bf56fd5597c488e155140d5034c41cad47b16ec6aabd68ce",
+  "chainId": 43113,
+  "block": 63673392,
+  "blockUTC": "2027-01-01T02:09:40.000Z",
+  "initialBalance": 0,
+  "balanceA": 1,
+  "balanceB": 0,
+  "duplicateRejected": true,
+  "otherIssuerRejected": true
+}

@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "measuredTraffic": false,
+  "assumptions": "Un UID ficticio de 28 caracteres y un apodo de 11 por pase. Dos fichas de puesto, dos sellos, una partida individual y un resultado de dupla por pase. Sin mensajes, video, fotos, sesiones por enlace ni metadatos del servicio.",
+  "limits": "Solo bytes del JSON serializado, sin cabeceras ni sobrecarga de transporte. Llegadas uniformes y cuatro minutos de conexión por teléfono, con una conexión de estación. No estima costos facturados ni demuestra concurrencia.",
+  "source": "https://firebase.google.com/docs/database/usage/limits",
+  "rows": [
+    {
+      "visitors": 50,
+      "jsonBytes": 18631,
+      "scoreGroupBytes": 6352
+    },
+    {
+      "visitors": 100,
+      "jsonBytes": 36831,
+      "scoreGroupBytes": 12702
+    },
+    {
+      "visitors": 500,
+      "jsonBytes": 182431,
+      "scoreGroupBytes": 63502
+    },
+    {
+      "visitors": 1000,
+      "jsonBytes": 364431,
+      "scoreGroupBytes": 127002
+    }
+  ],
+  "queue": [
+    {
+      "visitors": 500,
+      "arrivalMinutes": 240,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 10,
+      "aboveSparkLimit": false
+    },
+    {
+      "visitors": 500,
+      "arrivalMinutes": 60,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 35,
+      "aboveSparkLimit": false
+    },
+    {
+      "visitors": 500,
+      "arrivalMinutes": 30,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 68,
+      "aboveSparkLimit": false
+    },
+    {
+      "visitors": 500,
+      "arrivalMinutes": 15,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 135,
+      "aboveSparkLimit": true
+    },
+    {
+      "visitors": 500,
+      "arrivalMinutes": 5,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 401,
+      "aboveSparkLimit": true
+    },
+    {
+      "visitors": 500,
+      "arrivalMinutes": 0,
+      "phoneMinutes": 4,
+      "stationConnections": 1,
+      "estimatedPeak": 501,
+      "aboveSparkLimit": true
+    }
+  ]
+}
